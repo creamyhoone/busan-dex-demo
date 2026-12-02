@@ -30,6 +30,11 @@ PUBLIC_FILES = {
     "/index.html": "index.html",
     "/data/real.js": "data/real.js",
     "/data/map.js": "data/map.js",
+    "/manifest.webmanifest": "manifest.webmanifest",
+    "/sw.js": "sw.js",
+    "/icon.svg": "icon.svg",
+    "/icon-192.png": "icon-192.png",
+    "/icon-512.png": "icon-512.png",
 }
 
 

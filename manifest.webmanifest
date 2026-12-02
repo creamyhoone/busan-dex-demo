@@ -1,0 +1,17 @@
+{
+  "name": "부산 관광 도감",
+  "short_name": "부산 도감",
+  "description": "부산 관광지를 모으면 감자 캐릭터가 자라요",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14306B",
+  "theme_color": "#14306B",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
