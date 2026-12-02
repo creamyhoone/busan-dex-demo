@@ -1,0 +1,2908 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>부산 일정 데모</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!-- 제목용 글꼴 (둥글고 굵은 한글). 못 불러오면 본문 글꼴로 보인다. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+  :root {
+    /* 바탕: 위는 바다빛, 아래로 갈수록 모래빛. 오른쪽 위에는 노을, 왼쪽 아래에는 물빛이 번진다. */
+    --bg: #EEF5F3;
+    --bg-art:
+      radial-gradient(620px 420px at 100% 0%, rgba(242, 112, 74, .16), transparent 62%),
+      radial-gradient(720px 520px at 0% 100%, rgba(18, 138, 134, .13), transparent 62%),
+      linear-gradient(180deg, #DDEFF3 0%, #EDF5F2 32%, #F8F3E8 72%, #FBEEDD 100%);
+    --card: #FFFFFF;
+    --field: #F3F8F8;
+    --shadow: 0 10px 26px rgba(11, 42, 74, .08), 0 1px 2px rgba(11, 42, 74, .06);
+    --ink: #14243A;
+    --muted: #5A6878;
+    --line: #DBE6E6;
+    --accent: #0C6B6B;
+    --accent-ink: #FFFFFF;
+    --accent-soft: #E2F0EE;
+    --warn: #B8401F;
+    --warn-soft: #FBEAE3;
+    --lv1: #2F8F5B;
+    --lv2: #B7860B;
+    --lv3: #D4651A;
+    --lv4: #C2332D;
+    --track: #E2EDED;
+    /* 지도 */
+    --sea: #CFE6EC;
+    --land: #FFFDF8;
+    --land-other: #E8E5DA;
+    --land-line: #D6D0C2;
+    /* 날짜별 동선 색 */
+    --d1: #0C6B6B; --d2: #4453C9; --d3: #A2338F; --d4: #8A5A2B; --d5: #47566B;
+    /* 바다와 노을: 상단 띠(혼잡도 반영 일정) · 비교용 일정일 때의 띠 · 노을빛 강조색 */
+    --hero-a: #0B2A4A; --hero-b: #0E4D6B; --hero-c: #128A86;
+    --alt-a: #2A2145; --alt-b: #6A2F52; --alt-c: #B4472E;
+    --sun: #F2704A; --sun-light: #FFC38A; --sun-strong: #CF4520; --sun-ink: #FFFFFF;
+    /* 감자 캐릭터 */
+    --potato: #DDB06A; --potato-dark: #A9793A; --potato-line: #3A2A1C;
+    --display: "Jua", "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0B1622;
+      --bg-art:
+        radial-gradient(620px 420px at 100% 0%, rgba(255, 148, 102, .14), transparent 62%),
+        radial-gradient(720px 520px at 0% 100%, rgba(92, 196, 189, .10), transparent 62%),
+        linear-gradient(180deg, #0A1D2E 0%, #0C1823 45%, #15151B 100%);
+      --card: #152331;
+      --field: #0F1C29;
+      --shadow: 0 10px 26px rgba(0, 0, 0, .35), 0 1px 2px rgba(0, 0, 0, .3);
+      --ink: #E9EDF1;
+      --muted: #9AA6B2;
+      --line: #243748;
+      --accent: #5CC4BD;
+      --accent-ink: #0E1A1A;
+      --accent-soft: #16302F;
+      --warn: #F08A66;
+      --warn-soft: #3A211A;
+      --lv1: #56C489;
+      --lv2: #E0B13A;
+      --lv3: #F08B45;
+      --lv4: #F0655E;
+      --track: #1C2E3E;
+      --sea: #0E2230;
+      --land: #223242;
+      --land-other: #1B2229;
+      --land-line: #36434E;
+      --d1: #5CC4BD; --d2: #8E9BFF; --d3: #E07FCB; --d4: #D2A066; --d5: #A9B6C6;
+      --hero-a: #071A2E; --hero-b: #0A3550; --hero-c: #0D5E5C;
+      --alt-a: #1D1730; --alt-b: #4A2139; --alt-c: #7E3220;
+      --sun: #FF9466; --sun-light: #FFD0A3; --sun-strong: #FF8A5F; --sun-ink: #1A0E08;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  /* 바탕 그림은 화면에 고정해 두고 내용만 스크롤한다 */
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--bg-art); }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; }
+  button, input, select { font: inherit; color: inherit; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+
+  /* 맨 위 줄: 이름 · 조건 수정 · 언어 */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .brand .logo { font-weight: 700; color: var(--accent); letter-spacing: -0.01em; }
+  .brand .demo {
+    padding: 2px 8px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--muted); font-size: 12px;
+  }
+  .top-actions { display: flex; align-items: center; gap: 8px; }
+  .back {
+    appearance: none; cursor: pointer; padding: 6px 12px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  }
+  .lang { display: flex; padding: 3px; background: var(--track); border-radius: 10px; }
+  .lang button {
+    appearance: none; border: 0; background: transparent; color: var(--muted); cursor: pointer;
+    font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 7px;
+  }
+  .lang button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+
+  .brand .logo { font-family: var(--display); font-size: 17px; font-weight: 400; display: inline-flex; align-items: center; gap: 6px; }
+
+  /* ── 상단 띠: 바다(남색→청록) 위에 노을과 감자 ── */
+  .hero {
+    position: relative; overflow: hidden; margin-top: 14px; padding: 30px 28px 58px;
+    border-radius: 24px; color: #fff; box-shadow: var(--shadow);
+    background: linear-gradient(120deg, var(--hero-a), var(--hero-b) 55%, var(--hero-c));
+  }
+  .hero.alt { background: linear-gradient(120deg, var(--alt-a), var(--alt-b) 55%, var(--alt-c)); }
+  .hero-text { position: relative; max-width: calc(100% - 210px); }
+  .hero h1 {
+    margin: 0 0 10px; font-family: var(--display); font-weight: 400; font-size: 40px; line-height: 1.2;
+    text-wrap: balance;
+  }
+  .hero .lead { margin: 0; color: rgba(255, 255, 255, .88); max-width: 48ch; }
+  .hero-tag {
+    display: inline-block; margin-bottom: 10px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .24);
+  }
+  .hero .sun {
+    position: absolute; right: 150px; top: -42px; width: 160px; height: 160px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 38%, var(--sun-light), var(--sun) 70%);
+  }
+  .hero .waves { position: absolute; left: 0; width: 200%; }
+  /* far: 뒤쪽 물결 · near: 앞쪽 물결. 둘 다 반투명이라 띠 안에서 겹쳐 보인다. */
+  .hero .waves.far { fill: rgba(255, 255, 255, .14); bottom: 4px; height: 46px; animation: drift 16s linear infinite; }
+  .hero .waves.near { fill: rgba(255, 255, 255, .24); bottom: -3px; height: 36px; animation: drift 11s linear infinite reverse; }
+  .hero .mascot { position: absolute; right: 54px; bottom: 12px; animation: bob 3.4s ease-in-out infinite; }
+  /* 입력 화면은 폼 폭에 맞춰 가운데에 둔다 */
+  #view-form { max-width: 760px; margin: 0 auto; }
+  .hero .mascot svg { display: block; width: 116px; height: 116px; }
+  .hero .cond li { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .22); color: #fff; }
+  .hero .cond span { color: rgba(255, 255, 255, .76); }
+
+  /* ── 감자 캐릭터 ── */
+  .potato .pb { fill: var(--potato); }
+  .potato .pd { fill: var(--potato-dark); opacity: .5; }
+  .potato .pc { fill: #F08A7B; opacity: .55; }
+  .potato .pl { fill: none; stroke: var(--potato-line); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .potato .pl .pw { fill: #fff; stroke-width: 1.8; }
+  .potato .pl .pp { fill: var(--potato-line); stroke: none; }
+  .potato .pl .pm { fill: #7A3B2E; stroke: none; }
+  .potato .ps { fill: #8FD0F0; }
+  .potato.tiny .pl { stroke-width: 4.5; }
+  .potato.tiny .pl .pw { stroke-width: 3; }
+  .potato.tiny .pc, .potato.tiny .pd { display: none; }
+
+  /* ── 움직임 ── */
+  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-8px) rotate(4deg); } }
+  @keyframes drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes fadein { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .hero .mascot, .hero .waves { animation: none; }
+  }
+
+  /* ── 입력 화면 ── */
+  .form { max-width: 760px; margin-top: 22px; display: grid; gap: 12px; }
+  .field {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 16px; margin: 0; min-width: 0;
+  }
+  .field-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .field-head h2 { margin: 0; font-size: 16px; letter-spacing: -0.01em; }
+  .field-head span { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .zone-row { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: start; }
+  .zone-row + .zone-row { margin-top: 10px; }
+  .zone-name { font-size: 13px; color: var(--muted); padding-top: 7px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    appearance: none; cursor: pointer; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: transparent; color: var(--ink); text-align: left;
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600;
+  }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .inputs { display: grid; gap: 8px; }
+  .inputs.two { grid-template-columns: 1.3fr 1fr; }
+  label.in { display: grid; gap: 4px; font-size: 13px; color: var(--muted); min-width: 0; }
+  label.in input, label.in select {
+    width: 100%; min-width: 0; padding: 9px 10px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--field); color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .seg { display: flex; padding: 4px; background: var(--track); border-radius: 12px; }
+  .seg button {
+    flex: 1; appearance: none; border: 0; background: transparent; color: var(--muted);
+    font-weight: 600; padding: 8px 6px; border-radius: 9px; cursor: pointer;
+  }
+  .seg button[aria-pressed="true"] {
+    background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+  }
+  .hint { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+  .cruise-info {
+    padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 500;
+    background: var(--warn-soft); color: var(--warn);
+  }
+  .error { color: var(--warn); font-size: 14px; font-weight: 600; margin: 0; }
+  .submit {
+    appearance: none; border: 0; cursor: pointer; padding: 15px; border-radius: 14px;
+    background: var(--sun-strong); color: var(--sun-ink); font-family: var(--display); font-size: 20px; font-weight: 400;
+    box-shadow: 0 8px 18px rgba(207, 69, 32, .28); transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .submit:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(207, 69, 32, .34); }
+  .submit:active { transform: translateY(1px); box-shadow: 0 4px 10px rgba(207, 69, 32, .3); }
+
+  /* ── 결과 화면 ── */
+  .cond { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 0; padding: 0; list-style: none; }
+  .cond li {
+    padding: 5px 10px; border-radius: 8px; background: var(--card);
+    border: 1px solid var(--line); font-size: 13px;
+  }
+  .cond b { font-weight: 600; }
+  .cond span { color: var(--muted); margin-right: 6px; }
+
+  .switch { display: inline-flex; margin: 24px 0 14px; max-width: 100%; }
+  .switch.seg button { padding: 8px 16px; }
+
+  .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .stat {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 14px 16px; min-width: 0;
+  }
+  .stat .k { font-size: 13px; color: var(--muted); }
+  .stat .v {
+    margin-top: 2px; font-family: var(--display); font-size: 30px; font-weight: 400; line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat .v small { font-family: inherit; font-size: 15px; color: var(--muted); margin-left: 5px; }
+  .stat .d {
+    display: inline-block; margin-top: 6px; padding: 2px 9px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 600; color: var(--muted); background: var(--track);
+  }
+  .stat .d.good { color: var(--accent); background: var(--accent-soft); }
+  .stat .d.bad { color: var(--warn); background: var(--warn-soft); }
+  .dropped {
+    margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 500;
+    background: var(--warn-soft); color: var(--warn);
+  }
+
+  .daytabs { display: none; gap: 6px; margin-top: 18px; }
+  .daytabs button {
+    flex: 1; appearance: none; font-weight: 600; cursor: pointer;
+    padding: 9px 4px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--card); color: var(--muted);
+  }
+  .daytabs button { border-top: 4px solid var(--dc, var(--line)); }
+  .daytabs button[aria-pressed="true"] { border-color: var(--dc, var(--accent)); color: var(--dc, var(--accent)); }
+
+  .days {
+    --cols: 3;
+    display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 14px; margin-top: 18px; align-items: start;
+  }
+  /* 카드 위쪽 띠와 날짜 번호는 지도의 그날 동선 색과 같다 */
+  .day {
+    background: var(--card); border: 1px solid var(--line); border-top: 6px solid var(--dc, var(--line));
+    border-radius: 16px; padding: 14px 16px 16px; min-width: 0;
+  }
+  .day-head { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .day-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .day-no { font-family: var(--display); font-size: 22px; line-height: 1.2; color: var(--dc, var(--ink)); }
+  .day-date { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .badge {
+    font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--warn-soft); color: var(--warn);
+  }
+  .day-zone { margin-top: 6px; font-weight: 600; }
+  .day-zone small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
+  .day-meta { margin-top: 2px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .banner {
+    margin-top: 12px; padding: 9px 12px; border-radius: 10px; font-size: 13px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 500;
+  }
+  .banner.warn { background: var(--warn-soft); color: var(--warn); }
+
+  .timeline { margin-top: 14px; display: grid; gap: 8px; }
+  .row { display: grid; grid-template-columns: 42px 1fr; gap: 10px; }
+  .time {
+    padding-top: 10px; font-size: 13px; font-weight: 600;
+    font-variant-numeric: tabular-nums; color: var(--ink);
+  }
+  .place { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+  .place-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .place h3 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  .place .until { font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .crowd-line { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .crowd {
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .crowd .potato { flex: none; }
+  .meter { flex: 1; height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
+  .meter b { display: block; height: 100%; background: currentColor; border-radius: 2px; }
+  .lv1 { color: var(--lv1); } .lv2 { color: var(--lv2); } .lv3 { color: var(--lv3); } .lv4 { color: var(--lv4); }
+  .why { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+  .why.warn { color: var(--warn); font-weight: 500; }
+  .place-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 8px; }
+  .zone-tag { font-size: 12px; color: var(--muted); }
+  .maplink { font-size: 12px; font-weight: 600; color: var(--accent); text-decoration: none; white-space: nowrap; }
+  .maplink:hover { text-decoration: underline; }
+
+  .stay { padding: 9px 0 2px; min-width: 0; }
+  .stay strong { font-weight: 600; }
+  .stay span { display: block; font-size: 13px; color: var(--muted); }
+
+  .move { display: flex; gap: 8px; align-items: baseline; padding: 2px 0; font-size: 13px; color: var(--muted); min-width: 0; }
+  .move .mode {
+    flex: none; font-size: 12px; font-weight: 600; color: var(--ink);
+    padding: 1px 7px; border-radius: 6px; background: var(--track);
+    font-variant-numeric: tabular-nums;
+  }
+  .rail { position: relative; }
+  .rail::before {
+    content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px;
+    border-left: 2px dotted var(--line);
+  }
+
+  .partner { border: 1px dashed var(--accent); border-radius: 12px; padding: 9px 12px; font-size: 13px; min-width: 0; }
+  .partner .tag {
+    display: inline-block; font-size: 11px; font-weight: 700; color: var(--accent);
+    border: 1px solid var(--accent); border-radius: 4px; padding: 0 5px; margin-right: 6px;
+  }
+  .partner strong { font-weight: 600; }
+  .partner p { margin: 4px 0 0; color: var(--muted); }
+
+  /* ── 직접 그린 지도 ── */
+  /* --u: 화면이 좁을 때 글자·표식을 줄이는 배율 (확대하면 1까지 커진다) */
+  .mapbox { position: relative; }
+  /* 지도 색: 바다(위→아래로 깊어짐), 구·군에 돌려 쓰는 여섯 가지 땅 색(--ta..--tf)과 그 이름 색(--la..--lf) */
+  :root {
+    --sea-a: #CDE8F0; --sea-b: #A6D3E3; --wave: rgba(255, 255, 255, .34); --coast: rgba(11, 42, 74, .3);
+    --ta: #FBEFCB; --tb: #E8E2F5; --tc: #E1F0D4; --td: #FCE3D6; --te: #D8EFE9; --tf: #F8E0EB;
+    --la: #94740F; --lb: #6550A8; --lc: #4C7C2A; --ld: #B4552B; --le: #1B7A70; --lf: #A8457A;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --sea-a: #10293A; --sea-b: #0A1A26; --wave: rgba(255, 255, 255, .06); --coast: rgba(0, 0, 0, .55);
+      --ta: #3E3821; --tb: #2D2946; --tc: #263B20; --td: #432C23; --te: #1D3C3B; --tf: #40283A;
+      --la: #E3C766; --lb: #B9A8F0; --lc: #A6D27E; --ld: #F0A27E; --le: #6FD3C8; --lf: #EFA3C6;
+    }
+  }
+  .map {
+    display: block; width: 100%; height: auto; border-radius: 16px; background: var(--sea-b);
+    box-shadow: inset 0 0 0 1px rgba(11, 42, 74, .08); user-select: none; -webkit-user-select: none;
+  }
+  .map .sea-a { stop-color: var(--sea-a); } .map .sea-b { stop-color: var(--sea-b); }
+  .map .wave { fill: none; stroke: var(--wave); stroke-width: 1.2; stroke-linecap: round; }
+  /* 땅 전체에 그림자를 줘서 바다 위로 떠 보이게 한다 */
+  .map .landwrap { filter: drop-shadow(0 1.500px 0 var(--coast)) drop-shadow(0 7px 10px rgba(11, 42, 74, .16)); }
+  .map .land path { stroke: var(--card); stroke-width: 1.4; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .map .land .other { fill: var(--land-other); stroke: var(--land-other); }
+  .map .t-a { fill: var(--ta); } .map .t-b { fill: var(--tb); } .map .t-c { fill: var(--tc); }
+  .map .t-d { fill: var(--td); } .map .t-e { fill: var(--te); } .map .t-f { fill: var(--tf); }
+  .map text {
+    font-size: calc(12px * var(--u, 1)); font-weight: 700; fill: var(--ink);
+    paint-order: stroke; stroke: var(--card); stroke-width: calc(3.500px * var(--u, 1)); stroke-linejoin: round;
+  }
+  .map .zone-label {
+    font-family: var(--display); font-size: calc(13px * var(--u, 1)); font-weight: 400; letter-spacing: .04em;
+    stroke: none; opacity: .78;
+  }
+  .map .tl-a { fill: var(--la); } .map .tl-b { fill: var(--lb); } .map .tl-c { fill: var(--lc); }
+  .map .tl-d { fill: var(--ld); } .map .tl-e { fill: var(--le); } .map .tl-f { fill: var(--lf); }
+  .map .sea-label { font-size: calc(12px * var(--u, 1)); font-weight: 500; font-style: italic; letter-spacing: .3em; fill: var(--hero-b); opacity: .45; stroke: none; }
+  .map .scalebar path { fill: none; stroke: var(--ink); stroke-width: 1.5; opacity: .55; }
+  .map .scalebar text, .map .compass text { font-size: 10px; font-weight: 600; fill: var(--ink); opacity: .6; stroke: none; }
+  .map .compass circle { fill: var(--card); opacity: .75; stroke: var(--line); }
+  .map .compass .north { fill: var(--sun-strong); } .map .compass .south { fill: var(--muted); opacity: .6; }
+  /* 핀과 표식에는 옅은 그림자 */
+  .map .pin { filter: drop-shadow(0 1.500px 1.500px rgba(11, 42, 74, .28)); }
+  .map .hub .badge { fill: var(--card); stroke: var(--ink); stroke-width: 1.5; filter: drop-shadow(0 1.500px 1.500px rgba(11, 42, 74, .25)); }
+  .map .hub .glyph { fill: var(--ink); }
+  .map .hub.home .badge { stroke: var(--sun-strong); } .map .hub.home .glyph { fill: var(--sun-strong); }
+  .map .hub text { font-weight: 600; fill: var(--ink); }
+  .map .num { font-size: calc(11px * var(--u, 1)); font-weight: 700; fill: #fff; stroke: none; text-anchor: middle; }
+  .mapctl { position: absolute; top: 8px; right: 8px; display: grid; gap: 4px; }
+  .mapctl button {
+    appearance: none; cursor: pointer; width: 36px; height: 36px; padding: 0; border-radius: 9px;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    font-size: 20px; font-weight: 600; line-height: 1; box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+  }
+  .mapctl button[data-zoom="reset"] { font-size: 11px; }
+  .mapctl button:disabled { opacity: .4; cursor: default; }
+  /* 입력 화면: 눌러서 고르는 표식 */
+  .map .pick { cursor: pointer; }
+  .map .pick .pin { fill: var(--card); stroke: var(--muted); stroke-width: 1.5; }
+  .map .pick:hover .pin { stroke: var(--accent); stroke-width: 2.5; }
+  .map .pick text { fill: var(--muted); font-weight: 600; }
+  .map .pick.on .pin { fill: var(--accent); stroke: var(--card); stroke-width: 2; }
+  .map .pick.on .tick { fill: none; stroke: var(--accent-ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .map .pick.on text { fill: var(--ink); font-weight: 700; }
+  .map .pick:focus-visible { outline: none; }
+  .map .pick:focus-visible .pin { stroke: var(--sun-strong); stroke-width: 3; }
+  /* 결과 화면: 날짜별 동선 */
+  .d0 { --dc: var(--d1); } .d1 { --dc: var(--d2); } .d2 { --dc: var(--d3); } .d3 { --dc: var(--d4); } .d4 { --dc: var(--d5); }
+  .map .route { fill: none; stroke: var(--dc); stroke-width: calc(3.5px * var(--u, 1)); stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+  .map .route.soft { stroke-dasharray: 2 7; }
+  .map .route.casing { stroke: var(--card); stroke-width: calc(7.500px * var(--u, 1)); opacity: .95; }
+  .map .stop .pin { stroke: var(--dc); stroke-width: 2.5; }
+  .map .stop.lv1 .pin { fill: var(--lv1); } .map .stop.lv2 .pin { fill: var(--lv2); }
+  .map .stop.lv3 .pin { fill: var(--lv3); } .map .stop.lv4 .pin { fill: var(--lv4); }
+  .map .stop.skipped .pin { fill: var(--card); stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+  .map .stop.skipped text { fill: var(--muted); font-weight: 500; }
+  .map .dim { opacity: .14; }
+  /* 새 일정이 나올 때: 동선이 방문 순서대로 그려지고 표식이 따라 나타난다 (--i: 순서) */
+  .map.animate .route:not(.soft) {
+    stroke-dasharray: 1; stroke-dashoffset: 1;
+    animation: draw .6s ease-out forwards; animation-delay: calc(var(--i) * .15s);
+  }
+  .map.animate .route.soft, .map.animate .stop {
+    animation: fadein .35s ease-out backwards; animation-delay: calc(var(--i) * .15s + .35s);
+  }
+  .map-hint { margin: 8px 0 12px; font-size: 13px; color: var(--muted); }
+
+  .mapcard {
+    margin-top: 14px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; align-items: start;
+  }
+  .maplist { display: grid; gap: 6px; }
+  .maplist h2 { margin: 4px 0 2px; font-size: 15px; }
+  .maplist p { margin: 0 0 4px; font-size: 13px; color: var(--muted); }
+  .mday {
+    appearance: none; cursor: pointer; text-align: left; padding: 9px 10px; border-radius: 10px;
+    border: 1px solid var(--line); background: transparent; border-left: 5px solid var(--dc);
+  }
+  .mday[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--dc); }
+  .mday b { display: block; font-size: 14px; }
+  .mday .stops { display: block; margin-top: 3px; font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .mday .n {
+    display: inline-block; min-width: 18px; height: 18px; line-height: 18px; margin-right: 3px;
+    border-radius: 9px; text-align: center; font-size: 11px; font-weight: 700; font-style: normal;
+    background: currentColor; /* 글자색(혼잡도 등급 색)을 바탕으로 쓴다 */
+  }
+  .mday .n span { color: #fff; }
+  .mday .gap { margin: 0 5px; color: var(--line); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 18px; font-size: 13px; color: var(--muted); }
+  .legend .crowd { font-weight: 600; }
+  footer { margin-top: 10px; font-size: 12px; color: var(--muted); max-width: 80ch; }
+
+  /* ── 상단의 화면 전환 (일정 짜기 | 도감) ── */
+  .nav.seg { padding: 3px; border-radius: 12px; box-shadow: 0 1px 2px rgba(11, 42, 74, .06); }
+  .nav.seg button { padding: 6px 16px; font-size: 14px; white-space: nowrap; }
+  .nav.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+  /* ── 도감 ── */
+  :root { --gold: #C4940A; --silver: #74828F; --bronze: #A9632C; }
+  @media (prefers-color-scheme: dark) { :root { --gold: #E9BE3F; --silver: #AEBAC6; --bronze: #D89460; } }
+  .gold { --g: var(--gold); } .silver { --g: var(--silver); } .bronze { --g: var(--bronze); }
+  .dex-progress { margin-top: 14px; height: 10px; max-width: 360px; border-radius: 5px; background: rgba(255, 255, 255, .22); overflow: hidden; }
+  .dex-progress b { display: block; height: 100%; border-radius: 5px; background: var(--sun-light); transition: width .5s ease; }
+  .dex-level { margin: 10px 0 0; font-size: 14px; color: rgba(255, 255, 255, .9); }
+  .dex-level b { font-family: var(--display); font-weight: 400; font-size: 17px; margin-right: 8px; color: #fff; }
+  .dex-block { margin-top: 18px; }
+  .dex-block h2, #dex-grid h2 { margin: 0 0 2px; font-family: var(--display); font-weight: 400; font-size: 21px; }
+  #dex-grid h2 { margin-top: 22px; }
+  #dex-grid h2 small { font-family: inherit; font-size: 14px; color: var(--muted); margin-left: 6px; }
+  .dex-sub { margin: 0 0 10px; font-size: 13px; color: var(--muted); max-width: 70ch; }
+  .dcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 12px; margin-top: 10px; }
+  .dcard {
+    position: relative; display: flex; flex-direction: column; gap: 8px; padding: 14px;
+    background: var(--card); border: 1px solid var(--line); border-top: 6px solid var(--g, var(--line));
+    border-radius: 18px; box-shadow: var(--shadow); min-width: 0;
+  }
+  .dcard.locked { border-top-style: dashed; box-shadow: none; background: color-mix(in srgb, var(--card) 70%, transparent); }
+  .dcard-top { display: flex; align-items: center; gap: 8px; }
+  .dcard h3 { margin: 0; font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; }
+  .dcard.locked h3 { color: var(--muted); }
+  .medal {
+    flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+    font-family: var(--display); font-size: 15px; color: #fff; background: var(--g);
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .16);
+  }
+  .medal.none { background: var(--track); color: var(--muted); box-shadow: none; }
+  .dcard-meta { font-size: 12.5px; color: var(--muted); }
+  .dcard-now { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .now-grade { font-size: 12px; font-weight: 700; color: var(--g); white-space: nowrap; }
+  .dcard-got { font-size: 12.5px; color: var(--muted); }
+  .dcard-flash {
+    padding: 7px 10px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    background: var(--accent-soft); color: var(--accent); animation: fadein .3s ease-out;
+  }
+  .dcard-flash.warn { background: var(--warn-soft); color: var(--warn); }
+  .dcard-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+  .dcard-actions button {
+    appearance: none; cursor: pointer; padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink);
+  }
+  .dcard-actions button.ghost { background: transparent; color: var(--accent); }
+  .dcard-actions button:disabled { opacity: .5; cursor: default; }
+  .mset { padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); }
+  .mset.done { border-color: var(--accent); background: var(--accent-soft); }
+  .mset b { display: block; font-size: 14px; }
+  .mset span { display: block; font-size: 12.5px; color: var(--muted); }
+  .mset .bar { margin-top: 6px; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
+  .mset .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+  .dex-foot { display: grid; gap: 10px; justify-items: start; margin-top: 22px; }
+  .dex-foot .submit { position: static; padding: 13px 22px; }
+  /* 도감 지도 표식 */
+  .map .dexpin { cursor: pointer; }
+  .map .dexpin .pin { fill: var(--g, var(--card)); stroke: var(--card); stroke-width: 2; }
+  .map .dexpin.locked .pin { fill: var(--card); stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; opacity: .9; }
+  .map .dexpin.locked .num { fill: var(--muted); }
+  .map .dexpin:hover .pin { stroke: var(--accent); stroke-dasharray: none; }
+  /* 감자 꾸미기 */
+  .potato .pa-leaf { fill: #4FA35A; }
+  .potato .pa-shades rect { fill: #1E2530; }
+  .potato .pa-shades path { fill: none; stroke: #1E2530; stroke-width: 2.4; }
+  .potato .pa-crown { fill: #F2C230; stroke: #B58A12; stroke-width: 1.5; stroke-linejoin: round; }
+
+  /* ── 한산한 대안 제안 ── */
+  .alt {
+    display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 8px 10px;
+    border-radius: 12px; background: var(--accent-soft);
+  }
+  .alt .potato { flex: none; }
+  .alt-text { flex: 1; min-width: 0; font-size: 13px; line-height: 1.4; }
+  .alt-text span { display: block; font-size: 12px; color: var(--muted); }
+  .alt-text b { font-weight: 700; margin-right: 6px; }
+  .alt-text em { font-style: normal; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .alt button, .swapnote button {
+    flex: none; appearance: none; cursor: pointer; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    border: 0; background: var(--accent); color: var(--accent-ink);
+  }
+  .swapnote {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-top: 14px; padding: 10px 14px; border-radius: 12px; font-size: 14px; font-weight: 500;
+    background: var(--card); border: 1px solid var(--accent); box-shadow: var(--shadow);
+  }
+  .swapnote button { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+
+  /* ── 실시간 버스 도착 (이동 줄 아래) ── */
+  .move-text { min-width: 0; }
+  .arrive {
+    display: flex; align-items: center; gap: 6px; margin-top: 3px;
+    font-size: 12.5px; font-weight: 600; color: var(--accent);
+  }
+  .arrive::before {
+    content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--lv1);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--lv1) 22%, transparent);
+  }
+  .arrive.none { color: var(--muted); font-weight: 500; }
+  .arrive.none::before { background: var(--muted); box-shadow: none; }
+
+  /* ── 데이터 상태 줄 ── */
+  .livebar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: 12.5px; }
+  .livebar .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--line); color: var(--muted);
+  }
+  .livebar .pill b { color: var(--ink); font-weight: 600; }
+  .livebar .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .livebar .live .dot { background: var(--lv1); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lv1) 22%, transparent); }
+  .livebar .stale .dot { background: var(--lv2); }
+  .livebar .loading .dot { animation: blink 1s ease-in-out infinite; }
+  .livebar button {
+    appearance: none; cursor: pointer; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    border: 1px solid var(--line); background: var(--card); color: var(--accent);
+  }
+  .livebar button:disabled { opacity: .5; cursor: default; }
+  @keyframes blink { 50% { opacity: .25; } }
+
+  /* ── 테마: 떠 있는 흰 카드, 번호가 붙은 입력 단계, 혼잡도 색 띠 ── */
+  .field, .stat, .day, .mapcard { border-radius: 20px; box-shadow: var(--shadow); }
+  .brand .demo, .back, .lang { box-shadow: 0 1px 2px rgba(11, 42, 74, .06); }
+  .brand .demo { background: var(--card); }
+
+  /* 입력 단계 번호 */
+  .form { counter-reset: step; }
+  .field-head h2 { display: flex; align-items: center; gap: 8px; font-size: 17px; }
+  .form .field-head h2::before {
+    counter-increment: step; content: counter(step);
+    flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--sun-strong); color: var(--sun-ink); font-family: var(--display); font-size: 15px; font-weight: 400;
+  }
+  .chip { background: var(--card); padding: 7px 13px; transition: transform .1s ease; }
+  .chip:active { transform: scale(.96); }
+  .seg button { transition: background .15s ease, color .15s ease; }
+  label.in input:focus, label.in select:focus { border-color: var(--accent); background: var(--card); }
+
+  /* 일정 만들기 버튼은 폼을 내려 보는 동안 화면 아래에 붙어 있다 */
+  .submit { position: sticky; bottom: 14px; z-index: 5; }
+
+  /* 일정 종류 전환: 고른 쪽을 진하게 */
+  .switch.seg { box-shadow: 0 1px 2px rgba(11, 42, 74, .06); }
+  .switch.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+  /* 장소 카드: 왼쪽 띠가 혼잡도 색 (--c) */
+  .place { border-left: 5px solid var(--c, var(--line)); background: var(--card); }
+  .move .mode { background: var(--track); }
+  .partner { background: var(--accent-soft); }
+  .banner { border-radius: 12px; }
+
+  @media (max-width: 980px) {
+    .hero h1 { font-size: 32px; }
+    .summary { grid-template-columns: repeat(2, 1fr); }
+    .stat .v { font-size: 24px; }
+    .daytabs { display: flex; }
+    .days { grid-template-columns: 1fr; margin-top: 10px; }
+    .day { display: none; }
+    .day.active { display: block; }
+    .switch { display: flex; }
+    .switch.seg button { padding: 8px 6px; }
+    .mapcard { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .hero { padding: 22px 18px 96px; border-radius: 20px; }
+    .hero-text { max-width: none; }
+    .hero h1 { font-size: 27px; }
+    .hero .sun { right: -30px; top: -50px; width: 120px; height: 120px; opacity: .9; }
+    .hero .mascot { right: 18px; bottom: 20px; }
+    .hero .mascot svg { width: 72px; height: 72px; }
+  }
+  @media (max-width: 560px) {
+    .pair { grid-template-columns: 1fr; }
+    .zone-row { grid-template-columns: 1fr; gap: 4px; }
+    .zone-name { padding-top: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <span class="logo"><span id="brand-mark"></span>감자가눈을감자</span>
+      <span class="demo" data-i18n="demo"></span>
+    </div>
+    <div class="nav seg" id="nav" role="group">
+      <button type="button" data-main="plan" aria-pressed="true" data-i18n="navPlan"></button>
+      <button type="button" data-main="dex" aria-pressed="false" data-i18n="navDex"></button>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="back" id="back" data-i18n="back" hidden></button>
+      <div class="lang" id="lang" role="group" aria-label="언어 / Language">
+        <button type="button" data-lang="ko">한국어</button>
+        <button type="button" data-lang="en">English</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 데이터 상태: 무엇이 실시간이고 언제 받은 값인지 -->
+  <div class="livebar" id="livebar"></div>
+
+  <!-- ───────── 입력 화면 ───────── -->
+  <section id="view-form">
+    <div class="hero">
+      <div class="sun"></div>
+      <div class="hero-text">
+        <h1 data-i18n="formTitle"></h1>
+        <p class="lead" data-i18n="formLead"></p>
+      </div>
+      <svg class="waves far" viewBox="0 0 2400 60" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 28C100 8 200 8 300 28s200 20 300 0 200-20 300 0 200 20 300 0 200-20 300 0 200 20 300 0 200-20 300 0 200 20 300 0V60H0z"/>
+      </svg>
+      <div class="mascot" id="form-mascot"></div>
+      <svg class="waves near" viewBox="0 0 2400 60" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 40C100 22 200 22 300 40s200 18 300 0 200-18 300 0 200 18 300 0 200-18 300 0 200 18 300 0 200-18 300 0 200 18 300 0V60H0z"/>
+      </svg>
+    </div>
+
+    <form class="form" id="form" novalidate>
+      <fieldset class="field">
+        <div class="field-head"><h2 data-i18n="fPlaces"></h2><span id="pick-count"></span></div>
+        <div class="mapbox" id="form-map"></div>
+        <p class="map-hint" id="form-map-hint" data-i18n="mapPickHint"></p>
+        <div id="place-picker"></div>
+      </fieldset>
+
+      <fieldset class="field">
+        <div class="field-head"><h2 data-i18n="fLodging"></h2></div>
+        <div class="seg" id="lodging" role="group"></div>
+      </fieldset>
+
+      <div class="pair">
+        <fieldset class="field">
+          <div class="field-head"><h2 data-i18n="fArrive"></h2></div>
+          <div class="inputs">
+            <label class="in"><span data-i18n="arrHub"></span><select id="arr-hub"></select></label>
+            <div class="inputs two">
+              <label class="in"><span data-i18n="date"></span><input type="date" id="arr-date" value="2026-11-27"></label>
+              <label class="in"><span data-i18n="time"></span><input type="time" id="arr-time" value="14:00"></label>
+            </div>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <div class="field-head"><h2 data-i18n="fDepart"></h2></div>
+          <div class="inputs">
+            <label class="in"><span data-i18n="depHub"></span><select id="dep-hub"></select></label>
+            <div class="inputs two">
+              <label class="in"><span data-i18n="date"></span><input type="date" id="dep-date" value="2026-11-29"></label>
+              <label class="in"><span data-i18n="time"></span><input type="time" id="dep-time" value="17:00"></label>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <fieldset class="field">
+        <div class="field-head"><h2 data-i18n="fPace"></h2></div>
+        <div class="seg" id="pace" role="group"></div>
+        <p class="hint" id="pace-hint"></p>
+      </fieldset>
+
+      <div class="cruise-info" id="cruise-info" hidden></div>
+      <p class="error" id="form-error" role="alert" hidden></p>
+      <button class="submit" type="submit" data-i18n="submit"></button>
+    </form>
+  </section>
+
+  <!-- ───────── 결과 화면 ───────── -->
+  <section id="view-result" hidden>
+    <div class="hero" id="result-hero">
+      <div class="sun"></div>
+      <div class="hero-text">
+        <span class="hero-tag" id="result-title"></span>
+        <h1 id="headline"></h1>
+        <p class="lead" id="lead"></p>
+        <ul class="cond" id="cond"></ul>
+      </div>
+      <svg class="waves far" viewBox="0 0 2400 60" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 28C100 8 200 8 300 28s200 20 300 0 200-20 300 0 200 20 300 0 200-20 300 0 200 20 300 0 200-20 300 0 200 20 300 0V60H0z"/>
+      </svg>
+      <div class="mascot" id="result-mascot"></div>
+      <svg class="waves near" viewBox="0 0 2400 60" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 40C100 22 200 22 300 40s200 18 300 0 200-18 300 0 200 18 300 0 200-18 300 0 200 18 300 0 200-18 300 0 200 18 300 0V60H0z"/>
+      </svg>
+    </div>
+
+    <div class="switch seg" id="plan-switch" role="group">
+      <button type="button" data-plan="ours" aria-pressed="true" data-i18n="planOurs"></button>
+      <button type="button" data-plan="naive" aria-pressed="false" data-i18n="planNaive"></button>
+    </div>
+
+    <div class="summary" id="summary"></div>
+    <div class="dropped" id="dropped" hidden></div>
+
+    <div class="mapcard" id="mapcard">
+      <div class="mapbox" id="result-map"></div>
+      <div class="maplist" id="maplist"></div>
+    </div>
+
+    <div class="swapnote" id="swapnote" hidden></div>
+    <nav class="daytabs" id="daytabs"></nav>
+    <div class="days" id="days"></div>
+
+    <div class="legend" id="legend"></div>
+    <footer data-i18n="footer"></footer>
+  </section>
+
+  <!-- ───────── 도감 ───────── -->
+  <section id="view-dex" hidden>
+    <div class="hero" id="dex-hero">
+      <div class="sun"></div>
+      <div class="hero-text">
+        <span class="hero-tag" data-i18n="dexTag"></span>
+        <h1 id="dex-head"></h1>
+        <p class="lead" data-i18n="dexLead"></p>
+        <div class="dex-progress"><b id="dex-bar"></b></div>
+        <p class="dex-level" id="dex-level"></p>
+      </div>
+      <svg class="waves far" viewBox="0 0 2400 60" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 28C100 8 200 8 300 28s200 20 300 0 200-20 300 0 200 20 300 0 200-20 300 0 200 20 300 0 200-20 300 0 200 20 300 0V60H0z"/>
+      </svg>
+      <div class="mascot" id="dex-mascot"></div>
+      <svg class="waves near" viewBox="0 0 2400 60" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 40C100 22 200 22 300 40s200 18 300 0 200-18 300 0 200 18 300 0 200-18 300 0 200 18 300 0 200-18 300 0 200 18 300 0V60H0z"/>
+      </svg>
+    </div>
+
+    <section class="dex-block">
+      <h2 data-i18n="todayTitle"></h2>
+      <p class="dex-sub" data-i18n="todaySub"></p>
+      <div class="dcards" id="dex-today"></div>
+    </section>
+
+    <div class="mapcard">
+      <div>
+        <div class="mapbox" id="dex-map"></div>
+        <p class="map-hint" data-i18n="dexMapHint"></p>
+      </div>
+      <div class="maplist" id="dex-sets"></div>
+    </div>
+
+    <div id="dex-grid"></div>
+
+    <div class="dex-foot">
+      <button type="button" class="submit" id="dex-plan" data-i18n="planFromDex"></button>
+      <p class="dex-sub" data-i18n="dexNote"></p>
+      <button type="button" class="back" id="dex-reset" data-i18n="dexReset"></button>
+    </div>
+  </section>
+</div>
+
+<!-- 실제 데이터(혼잡도·경로). tools/build_data.py 가 만든다. 없으면 아래 예시 값으로 동작한다. -->
+<script src="data/real.js"></script>
+<!-- 부산 지형(구·군 경계). tools/build_map.py 가 만든다. 없으면 지도 없이 동작한다. -->
+<script src="data/map.js"></script>
+<script>
+/* ═════════ 0. 언어 ═════════ */
+
+let lang = 'ko';
+try { const saved = localStorage.getItem('lang'); if (saved === 'ko' || saved === 'en') lang = saved; } catch (e) { /* 저장소를 못 쓰면 한국어로 시작 */ }
+
+// 글자만 있는 항목은 문자열, 값이 끼는 항목은 함수
+const STR = {
+  ko: {
+    demo: '데모',
+    back: '조건 수정',
+    // 데이터 상태 줄
+    liveCrowd: '혼잡도', liveCruise: '크루즈 입항', liveRoutes: '경로',
+    liveOk: v => `실시간 · ${v.time} 기준`, liveStale: v => `연결 실패 · ${v.time} 값 사용`,
+    liveSnapshot: '저장된 값', liveLoading: '받는 중', liveFixed: '미리 받은 값',
+    liveRefresh: '새로 받기',
+    // 도감
+    navPlan: '일정 짜기', navDex: '도감',
+    dexTag: '부산 도감',
+    dexHead: v => `${v.total}곳 중 ${v.n}곳을 모았어요`, dexHead0: '부산을 돌아다니며 도감을 채워 보세요',
+    dexLead: '장소에 가면 카드가 등록돼요. 덜 붐빌 때 갈수록 더 좋은 카드가 나옵니다.',
+    gold: '금', silver: '은', bronze: '동',
+    medals: v => `금 ${v.g} · 은 ${v.s} · 동 ${v.b}`,
+    grow0: '씨감자', grow1: '새싹 감자', grow2: '알감자', grow3: '통감자', grow4: '황금 감자',
+    nextLeaf: '첫 카드를 모으면 새싹이 돋아요',
+    nextShades: v => `금 카드 ${v.n}장을 더 모으면 선글라스를 써요`,
+    nextCrown: v => `${v.n}곳을 더 모으면 왕관을 써요`,
+    nextDone: '꾸미기를 모두 얻었어요',
+    todayTitle: '오늘 가면 좋은 곳',
+    todaySub: '아직 안 모았거나 등급을 올릴 수 있는 곳 가운데, 오늘 가장 한산한 순서예요.',
+    nowGrade: v => `지금 가면 ${v.g} 카드`,
+    todayCrowd: v => `오늘 ${v.label} ${v.n}`,
+    visitGeo: '현재 위치로 인증', visitDemo: '데모로 방문 처리',
+    dexGot: v => `${v.date} 등록 · 그때 혼잡도 ${v.n}`, demoTag: '데모',
+    dexLocked: '아직 가 보지 않은 곳', dexBest: '가장 좋은 등급이에요',
+    flashNew: v => `${v.g} 카드를 얻었어요!`, flashUp: v => `${v.g} 카드로 올라갔어요!`,
+    flashKeep: '이미 같거나 더 좋은 카드가 있어요. 더 한산할 때 다시 와 보세요.',
+    geoWait: '위치 확인 중…',
+    geoFar: v => `여기서 ${v.km}km 떨어져 있어요. 500m 안에 들어오면 등록됩니다.`,
+    geoDenied: '위치를 확인하지 못했어요. 위치 권한을 허용해 주세요.',
+    setsTitle: '테마 세트', setsSub: '세트를 다 모으면 칭호를 얻어요.',
+    setTitle: v => `칭호 획득 · ${v.title}`, setGoal: v => `다 모으면 · ${v.title}`,
+    dexMapHint: '모은 곳은 등급 색으로, 안 모은 곳은 ?로 보여요. 표식을 누르면 그 카드로 갑니다.',
+    planFromDex: '안 모은 곳으로 일정 짜기', dexReset: '도감 초기화 (데모)',
+    dexNote: '이 데모에서는 도감이 이 기기에만 저장되고, 등급은 오늘의 혼잡도로 매깁니다. 실제 서비스에서는 장소 반경에 들어가 몇 분 머물면 자동으로 등록됩니다.',
+    // 한산한 대안 제안
+    altLead: '비슷한 분위기 · 이 날 더 한산한 곳', altSwap: '이곳으로 바꾸기',
+    swapped: v => `${v.to} 쪽으로 바꿔 일정을 다시 짰어요. (원래: ${v.from})`, undo: '되돌리기',
+    // 실시간 버스 도착 (지금 시각 기준)
+    liveBus: '버스 도착',
+    arrNow: v => `지금 이 정류장 · ${v.no} ${v.min}분 뒤 도착 (${v.st}정거장 전)`,
+    arrSoon: v => `지금 이 정류장 · ${v.no} 곧 도착`,
+    arrNext: v => ` · 그다음 ${v.min}분 뒤`,
+    arrNone: '지금 이 정류장 · 도착 정보 없음',
+    busNo: v => `${v.no}번`,
+    formTitle: '부산 일정 만들기',
+    formLead: '가고 싶은 곳, 숙소, 오가는 교통편만 알려 주세요. 붐비는 날을 피하고 동선이 짧은 순서로 일정을 짜 드립니다.',
+    fPlaces: '가고 싶은 곳', pickCount: v => `${v.n}곳 선택`,
+    mapPickHint: '지도에서 장소를 눌러 고를 수 있어요. 버튼이나 두 손가락으로 확대하고, 확대한 뒤에는 끌어서 옮깁니다.',
+    zoomIn: '확대', zoomOut: '축소', zoomReset: '처음',
+    mapTitle: '한눈에 보는 동선',
+    mapSub: '날짜를 누르면 그날 동선만 보여요. 숫자는 방문 순서, 색은 혼잡도입니다. 점선은 아직 경로를 받아 오지 않은 구간이에요.',
+    mapNoStops: '방문 장소 없음',
+    fLodging: '숙소 위치',
+    fArrive: '부산 도착', arrHub: '도착지',
+    fDepart: '부산 출발', depHub: '출발지',
+    date: '날짜', time: '시각',
+    fPace: '일정 스타일',
+    paceRelaxed: '여유롭게', paceBalanced: '균형', paceFast: '빠르게',
+    hintRelaxed: '한 곳에 오래 머물고, 조금 돌아가더라도 덜 붐비는 요일·시간을 고릅니다.',
+    hintBalanced: '이동 시간과 혼잡도를 함께 따집니다.',
+    hintFast: '짧게 머물고, 이동 시간이 짧은 순서를 우선합니다.',
+    submit: '일정 만들기',
+    cruiseInfo: v => `여행 기간 중 대형 크루즈 입항: ${v.list}. 이 시간대 항구 주변(감천·자갈치·국제시장)은 더 붐비는 것으로 계산합니다. 출처: 부산항만공사 입항 예정표`,
+    cruiseItem: v => `${v.date} ${v.ships} (정원 ${v.pax}명)`,
+    errNoPlace: '가고 싶은 곳을 한 곳 이상 골라 주세요.',
+    errMissing: '도착과 출발의 날짜·시각을 모두 넣어 주세요.',
+    errOrder: '출발이 도착보다 뒤여야 해요.',
+    errTooLong: '데모에서는 4박 5일까지 만들 수 있어요.',
+
+    titleDay: '부산 당일 일정', titleTrip: v => `부산 ${v.n - 1}박 ${v.n}일 일정`,
+    // 결과 화면 맨 위의 큰 한 줄. ho*: 혼잡도 반영 일정을 볼 때, hn*: 인기순 일정을 볼 때
+    hoBoth: v => `${v.x} 덜 이동하고, ${v.b}`,
+    hoMove: v => `인기순 일정보다 ${v.x} 덜 이동해요`,
+    hoNone: '조건에 맞춰 일정을 짰어요',
+    cCruise: '크루즈 인파를 피했어요', cBusy: v => `매우 혼잡한 곳을 ${v.n}곳 줄였어요`, cAvg: v => `평균 혼잡도를 ${v.n}점 낮췄어요`,
+    hnBoth: v => `${v.x} 더 이동하고, ${v.b}`,
+    hnMove: v => `혼잡도 반영 일정보다 ${v.x} 더 이동해요`,
+    hnNone: '인기 순서대로 채운 일정이에요',
+    nCruise: v => `크루즈 인파와 ${v.n}곳에서 겹쳐요`, nBusy: v => `매우 혼잡한 곳이 ${v.n}곳 더 많아요`, nAvg: v => `평균 혼잡도가 ${v.n}점 높아요`,
+    planOurs: '혼잡도 반영 일정', planNaive: '인기순 일정 (비교)',
+    leadOurs: '크루즈 입항일과 주말 인파를 피하고, 가까운 곳끼리 하루로 묶은 일정입니다.',
+    leadNaive: '같은 장소를 인기 순서대로 앞 날짜부터 채운 일정입니다. 요일과 혼잡도는 따지지 않았어요.',
+    cArrive: '도착', cLodging: '숙소', cDepart: '출발', cPace: '스타일', cPlaces: '가고 싶은 곳', nPlaces: v => `${v.n}곳`,
+
+    sMoves: '총 이동 시간', sAvg: '평균 혼잡도', sBusy: '매우 혼잡할 때 방문',
+    sCruise: '크루즈 승객과 겹치는 방문', sMaxDay: '하루 최장 이동',
+    ofTotal: v => `/ ${v.n}곳`, points: v => `${v.n}점`,
+    nameOurs: '혼잡도 반영 일정', nameNaive: '인기순 일정',
+    same: v => `${v.other}과 같음`,
+    delta: v => `${v.other}보다 ${v.amount} ${v.word}`,
+    less: '적음', more: '많음', fewer: '적음', lower: '낮음', higher: '높음',
+    dropped: v => `시간이 모자라 ${v.n}곳을 넣지 못했어요: ${v.names}`,
+
+    dayNo: v => `${v.n}일차`, dayTab: v => `${v.n}일차 · ${v.w}`,
+    cruiseBadge: v => `크루즈 입항 · 정원 ${v.pax}명`,
+    dayMeta: v => `이동 ${v.moves}` + (v.avg === null ? '' : ` · 평균 혼잡도 ${v.avg}`),
+    travelDay: '이동일',
+    lv1: '여유', lv2: '보통', lv3: '혼잡', lv4: '매우 혼잡',
+    mapLink: '네이버지도에서 보기',
+    srcProxy: v => `혼잡도 기준: ${v.name}`, srcEst: v => `혼잡도 추정: ${v.name}`, srcSample: '혼잡도 예시 값',
+    partnerTag: '제휴', sampleTag: '예시',
+    mins: v => `${v.n}분`,
+    mSubway: '지하철', mBus: '버스', mMixed: '지하철·버스', mWalk: '도보', mEst: '예상',
+    segWalk: v => `도보 ${v.min}분`,
+    segSubway: v => `${v.line} ${v.a} → ${v.b}`,
+    segBus: v => `${v.line}번 ${v.a} → ${v.b}`,
+
+    hotel: '숙소',
+    stArrive: v => `${v.hub} 도착`,
+    stCheckin: '숙소 체크인', stCheckinSub: v => `${v.lodging} · 짐을 두고 나와요`,
+    stCheckout: '체크아웃 · 숙소 출발', stLeave: '숙소 출발',
+    stLunch: '점심 식사', stDinner: '저녁 식사', near: v => `${v.name} 근처`,
+    stBack: '숙소 도착', stBackSub: '남은 시간은 숙소 주변에서 여유롭게',
+    stSpare: v => `${v.time} 출발까지 ${v.spare} 여유`,
+
+    whyCruiseAvoid: v => `크루즈 입항일(${v.cruiseDay})을 피해 ${v.day}요일에 배치했어요.`,
+    whyDodge: '크루즈 승객이 머무는 시간대를 피했어요.',
+    whyMorning: '붐비기 전 오전 시간대에 먼저 들러요.',
+    whyQuietDay: '여행 기간 중 가장 한산한 요일이에요.',
+    whyMeal: '점심을 여기서 해결해요.',
+    whyLast: v => `${v.hub}까지 ${v.min}분, 출발 전 마지막 장소예요.`,
+    whyNear: v => `${v.prev}에서 ${v.min}분 거리라 이어서 들러요.`,
+    whyNaiveCruise: '크루즈 승객이 머무는 시간대라 단체 관광객과 겹쳐요.',
+    banDodge: v => `크루즈 승객이 머무는 시간(${v.from}~${v.to})을 피해 항구 주변을 방문해요.`,
+    banMoved: v => `크루즈 입항일이라 항구 주변 장소(${v.names})는 다른 날에 배치했어요.`,
+    banLast: v => `${v.hub}에 ${v.time} 도착, 출발 전 ${v.spare} 여유를 두었어요.`,
+    banFirst: '도착 시각에 맞춰 첫날 일정을 줄였어요.',
+    banNaiveCruise: v => `크루즈 승객이 머무는 시간에 항구 주변 장소 ${v.n}곳을 방문해요.`,
+    banNaiveMoves: v => `이동에만 ${v.moves}을 써요.`,
+    pLuggage: v => `숙소 → ${v.hub} 짐 배송`, pLuggageWhy: '추천 기준: 마지막 날 숙소와 출발지가 떨어져 있는 일정',
+    pDinner: v => `${v.name} 인근 식당`, pDinnerWhy: '추천 기준: 다음 이동 경로 위, 도보 5분 이내',
+    pCapsule: v => `스카이캡슐 ${v.time} 탑승권 예약`, pCapsuleWhy: '추천 기준: 일정표의 도착 시각과 맞는 시간대',
+
+    legendTitle: '혼잡도 (0~100 · 그 장소가 가장 붐비는 날을 100으로 본 값)',
+    lg1: '여유 0~39', lg2: '보통 40~59', lg3: '혼잡 60~79', lg4: '매우 혼잡 80~',
+    footer: "혼잡도는 한국관광 데이터랩 '관광지 집중률' 예측값(오늘부터 30일)을 실시간으로 받아 쓰고, 그 밖의 날짜는 같은 자료의 요일 평균입니다. 감천문화마을은 자료에 없어 자갈치시장·국제시장 평균으로 어림했고, 블루라인파크와 흰여울문화마을은 바로 옆 장소의 값을 썼습니다. 오전 시간대 차감과 크루즈 입항 시간대 가산은 가정입니다. 크루즈 입항 일정은 부산항만공사 입항 예정표를 실시간으로 받아 쓰고, 승객 수는 선박 정원입니다. 소요 시간과 노선은 미리 받아 둔 ODsay 길찾기 결과이며, '예시' 표시 구간은 아직 확인하지 않은 값, '예상' 표시 구간은 직선거리로 어림한 값입니다. 한산한 대안은 분위기가 비슷한 곳을 직접 짝지어 둔 목록에서, 같은 날 혼잡도가 10점 이상 낮은 곳만 제안합니다. 혼잡도는 장소마다 자기 기준의 상대값이라, 방문객 수를 직접 비교한 것은 아닙니다. 제휴 카드는 표시 방식 예시이며 실제 제휴처가 아닙니다.",
+  },
+  en: {
+    demo: 'Demo',
+    back: 'Edit trip',
+    liveCrowd: 'Crowd levels', liveCruise: 'Cruise calls', liveRoutes: 'Routes',
+    liveOk: v => `Live · as of ${v.time}`, liveStale: v => `Offline · using ${v.time} data`,
+    liveSnapshot: 'Saved snapshot', liveLoading: 'Loading', liveFixed: 'Pre-fetched',
+    liveRefresh: 'Refresh',
+    navPlan: 'Planner', navDex: 'Collection',
+    dexTag: 'Busan Collection',
+    dexHead: v => `${v.n} of ${v.total} places collected`, dexHead0: 'Explore Busan and fill your collection',
+    dexLead: 'Visit a place to collect its card. The quieter it is when you go, the better the card.',
+    gold: 'Gold', silver: 'Silver', bronze: 'Bronze',
+    medals: v => `Gold ${v.g} · Silver ${v.s} · Bronze ${v.b}`,
+    grow0: 'Seed Potato', grow1: 'Sprout Potato', grow2: 'Baby Potato', grow3: 'Big Potato', grow4: 'Golden Potato',
+    nextLeaf: 'Collect your first card to grow a sprout',
+    nextShades: v => `${v.n} more gold card(s) to earn sunglasses`,
+    nextCrown: v => `${v.n} more place(s) to earn a crown`,
+    nextDone: 'All outfits unlocked',
+    todayTitle: 'Best to visit today',
+    todaySub: 'Places you have not collected or can still upgrade, quietest first today.',
+    nowGrade: v => `${v.g} card if you go now`,
+    todayCrowd: v => `Today: ${v.label} ${v.n}`,
+    visitGeo: 'Check in here', visitDemo: 'Mark visited (demo)',
+    dexGot: v => `Collected ${v.date} · crowd ${v.n} then`, demoTag: 'demo',
+    dexLocked: 'Not visited yet', dexBest: 'Top grade',
+    flashNew: v => `You got a ${v.g} card!`, flashUp: v => `Upgraded to ${v.g}!`,
+    flashKeep: 'You already hold an equal or better card. Come back when it is quieter.',
+    geoWait: 'Checking location…',
+    geoFar: v => `You are ${v.km} km away. Come within 500 m to check in.`,
+    geoDenied: 'Could not get your location. Please allow location access.',
+    setsTitle: 'Theme sets', setsSub: 'Complete a set to earn a title.',
+    setTitle: v => `Title earned · ${v.title}`, setGoal: v => `Complete for · ${v.title}`,
+    dexMapHint: 'Collected places show their grade colour and the rest show a question mark. Tap a marker to jump to its card.',
+    planFromDex: 'Plan a trip to uncollected places', dexReset: 'Reset collection (demo)',
+    dexNote: 'In this demo the collection is saved on this device only, and grades use today\'s crowd level. In the real service a card is added automatically when you stay within range of a place for a few minutes.',
+    altLead: 'Similar feel · quieter on this day', altSwap: 'Swap in',
+    swapped: v => `Swapped ${v.from} for ${v.to} and rebuilt your plan.`, undo: 'Undo',
+    liveBus: 'Bus arrivals',
+    arrNow: v => `At this stop now · ${v.no} in ${v.min} min (${v.st} stops away)`,
+    arrSoon: v => `At this stop now · ${v.no} arriving`,
+    arrNext: v => ` · next in ${v.min} min`,
+    arrNone: 'At this stop now · no arrival info',
+    busNo: v => (v.no.startsWith('Airport') ? v.no : `Bus ${v.no}`),
+    formTitle: 'Plan your Busan trip',
+    formLead: 'Tell us where you want to go, where you are staying, and how you arrive and leave. We arrange your days to avoid the crowds and keep travel short.',
+    fPlaces: 'Places to visit', pickCount: v => `${v.n} selected`,
+    mapPickHint: 'Tap a place on the map to add or remove it. Zoom with the buttons or two fingers, then drag to move.',
+    zoomIn: 'Zoom in', zoomOut: 'Zoom out', zoomReset: 'Reset',
+    mapTitle: 'Your route at a glance',
+    mapSub: 'Tap a day to show only that day. Numbers show visit order and colours show crowd level. Dotted lines are legs without route data yet.',
+    mapNoStops: 'No stops',
+    fLodging: 'Where you are staying',
+    fArrive: 'Arriving in Busan', arrHub: 'Arrive at',
+    fDepart: 'Leaving Busan', depHub: 'Depart from',
+    date: 'Date', time: 'Time',
+    fPace: 'Pace',
+    paceRelaxed: 'Relaxed', paceBalanced: 'Balanced', paceFast: 'Fast',
+    hintRelaxed: 'Longer stays. Picks quieter days and hours even if it means a slightly longer route.',
+    hintBalanced: 'Weighs travel time and crowd levels together.',
+    hintFast: 'Shorter stays. Puts the shortest route first.',
+    submit: 'Build my itinerary',
+    cruiseInfo: v => `Large cruise ships in port during your trip: ${v.list}. The port area (Gamcheon, Jagalchi, Gukje Market) is treated as busier during these hours. Source: Busan Port Authority schedule`,
+    cruiseItem: v => `${v.date} ${v.ships} (capacity ${v.pax})`,
+    errNoPlace: 'Pick at least one place.',
+    errMissing: 'Enter the date and time for both arrival and departure.',
+    errOrder: 'Departure must be after arrival.',
+    errTooLong: 'The demo supports trips of up to 5 days.',
+
+    titleDay: 'Busan day trip', titleTrip: v => `Busan in ${v.n} days`,
+    hoBoth: v => `${v.x} less travel, and ${v.b}`,
+    hoMove: v => `${v.x} less travel than the popularity plan`,
+    hoNone: 'Your trip, arranged around your schedule',
+    cCruise: 'no cruise crowds', cBusy: v => `${v.n} fewer very busy stops`, cAvg: v => `crowd level down ${v.n} points`,
+    hnBoth: v => `${v.x} more travel, and ${v.b}`,
+    hnMove: v => `${v.x} more travel than the crowd-aware plan`,
+    hnNone: 'Filled in by popularity order',
+    nCruise: v => `${v.n} stop(s) in cruise crowds`, nBusy: v => `${v.n} more very busy stops`, nAvg: v => `crowd level up ${v.n} points`,
+    planOurs: 'Crowd-aware plan', planNaive: 'Popularity order (compare)',
+    leadOurs: 'Avoids cruise-ship days and weekend peaks, and groups nearby places into the same day.',
+    leadNaive: 'The same places filled in by popularity, earliest day first. Day of week and crowd levels are ignored.',
+    cArrive: 'Arrive', cLodging: 'Hotel', cDepart: 'Depart', cPace: 'Pace', cPlaces: 'Places', nPlaces: v => `${v.n}`,
+
+    sMoves: 'Total travel time', sAvg: 'Average crowd level', sBusy: 'Visits at "very busy"',
+    sCruise: 'Visits overlapping cruise crowds', sMaxDay: 'Longest travel in one day',
+    ofTotal: v => `of ${v.n}`, points: v => `${v.n} pts`,
+    nameOurs: 'the crowd-aware plan', nameNaive: 'the popularity plan',
+    same: v => `Same as ${v.other}`,
+    delta: v => `${v.amount} ${v.word} than ${v.other}`,
+    less: 'less', more: 'more', fewer: 'fewer', lower: 'lower', higher: 'higher',
+    dropped: v => `Not enough time for ${v.n} place(s): ${v.names}`,
+
+    dayNo: v => `Day ${v.n}`, dayTab: v => `Day ${v.n} · ${v.w}`,
+    cruiseBadge: v => `Cruise in port · capacity ${v.pax}`,
+    dayMeta: v => `Travel ${v.moves}` + (v.avg === null ? '' : ` · avg. crowd ${v.avg}`),
+    travelDay: 'Travel day',
+    lv1: 'Quiet', lv2: 'Moderate', lv3: 'Busy', lv4: 'Very busy',
+    mapLink: 'Open in Naver Map',
+    srcProxy: v => `Crowd data from ${v.name}`, srcEst: v => `Crowd estimated from ${v.name}`, srcSample: 'Sample crowd value',
+    partnerTag: 'Partner', sampleTag: 'sample',
+    mins: v => `${v.n} min`,
+    mSubway: 'Subway', mBus: 'Bus', mMixed: 'Subway + bus', mWalk: 'Walk', mEst: 'Est.',
+    segWalk: v => `${v.min} min walk`,
+    segSubway: v => `${v.line}: ${v.a} → ${v.b}`,
+    segBus: v => `${v.line}: ${v.a} → ${v.b}`,
+
+    hotel: 'hotel',
+    stArrive: v => `Arrive at ${v.hub}`,
+    stCheckin: 'Hotel check-in', stCheckinSub: v => `${v.lodging} · drop your bags`,
+    stCheckout: 'Check out · leave hotel', stLeave: 'Leave hotel',
+    stLunch: 'Lunch', stDinner: 'Dinner', near: v => `near ${v.name}`,
+    stBack: 'Back at hotel', stBackSub: 'Free time around the hotel',
+    stSpare: v => `${v.spare} to spare before the ${v.time} departure`,
+
+    whyCruiseAvoid: v => `Moved to ${v.day} to avoid the cruise call on ${v.cruiseDay}.`,
+    whyDodge: 'Timed outside the hours cruise passengers are ashore.',
+    whyMorning: 'First stop in the morning, before the crowds.',
+    whyQuietDay: 'The quietest day of your trip for this spot.',
+    whyMeal: 'Have lunch here.',
+    whyLast: v => `Last stop before departure, ${v.min} min from ${v.hub}.`,
+    whyNear: v => `Just ${v.min} min from ${v.prev}.`,
+    whyNaiveCruise: 'Overlaps with cruise tour groups ashore at this hour.',
+    banDodge: v => `The port area is scheduled outside cruise hours (${v.from}–${v.to}).`,
+    banMoved: v => `Cruise ship in port, so ${v.names} moved to another day.`,
+    banLast: v => `Arrive at ${v.hub} at ${v.time}, ${v.spare} before departure.`,
+    banFirst: 'Day 1 is kept short to fit your arrival time.',
+    banNaiveCruise: v => `Visits ${v.n} port-area spot(s) while cruise passengers are ashore.`,
+    banNaiveMoves: v => `${v.moves} spent just getting around.`,
+    pLuggage: v => `Luggage delivery: hotel → ${v.hub}`, pLuggageWhy: 'Why this: your hotel and departure point are far apart on the last day',
+    pDinner: v => `Restaurant near ${v.name}`, pDinnerWhy: 'Why this: on your next route, within a 5-minute walk',
+    pCapsule: v => `Book Sky Capsule tickets for ${v.time}`, pCapsuleWhy: 'Why this: matches your arrival time in this plan',
+
+    legendTitle: "Crowd level (0–100, where 100 is that place's busiest day)",
+    lg1: 'Quiet 0–39', lg2: 'Moderate 40–59', lg3: 'Busy 60–79', lg4: 'Very busy 80+',
+    footer: "Crowd levels are Korea Tourism Data Lab tourist-spot concentration forecasts (the next 30 days), fetched live. Other dates use weekday averages of the same data. Gamcheon Culture Village is not in the dataset, so it is estimated from the average of Jagalchi Market and Gukje Market. Blueline Park and Huinnyeoul Culture Village use the value of the adjacent spot. The morning discount and the cruise-hour increase are assumptions. Cruise calls come from the Busan Port Authority schedule, fetched live, and passenger numbers are ship capacity. Routes and travel times are pre-fetched ODsay directions results. Legs marked 'sample' are unverified and legs marked 'Est.' are approximated from straight-line distance. Stop names are shown in English where a translation is available. Quieter alternatives come from a hand-paired list of places with a similar feel, and are suggested only when their crowd level on the same day is at least 10 points lower. Crowd levels are relative to each place's own peak, so they do not compare visitor numbers directly. Partner cards only illustrate the format and are not real partners.",
+  },
+};
+function t(key, vars) {
+  const s = STR[lang][key];
+  return typeof s === 'function' ? s(vars || {}) : s;
+}
+// 한국어 이름과 영어 이름을 함께 가진 항목에서 지금 언어의 이름을 고른다
+const nm = (o) => (lang === 'en' && o.en) ? o.en : o.name;
+
+// 감자 캐릭터 ("감자가 눈을 감자"). 표정으로 혼잡도를 말한다.
+// happy: 웃으며 눈 감음 · calm: 편안히 눈 감음 · peek: 한쪽 눈만 뜸 · startled: 놀라서 두 눈을 뜸
+// acc: 꾸미기 목록. leaf 새싹 · shades 선글라스 · crown 왕관 (도감을 채우면 하나씩 얻는다)
+function potato(mood, size, acc = []) {
+  const closed = (x) => `<path d="M${x - 4} 31q4 4 8 0"/>`;
+  const smiling = (x) => `<path d="M${x - 4} 33q4-5 8 0"/>`;
+  const open = (x) => `<circle class="pw" cx="${x}" cy="31" r="4.8"/><circle class="pp" cx="${x}" cy="31.6" r="2.1"/>`;
+  const eyes = {
+    happy: smiling(23) + smiling(41), calm: closed(23) + closed(41),
+    peek: open(23) + closed(41), startled: open(23) + open(41),
+  }[mood];
+  const mouth = {
+    happy: '<path class="pm" d="M26.5 39.500q5.500 6.500 11 0z"/>', calm: '<path d="M28 41q4 3 8 0"/>',
+    peek: '<path d="M28.500 42h7"/>', startled: '<ellipse class="pm" cx="32" cy="43.500" rx="2.700" ry="3.500"/>',
+  }[mood];
+  const sweat = mood === 'startled' ? '<path class="ps" d="M54 12c2 3 3.200 5 3.200 6.600a3.200 3.200 0 0 1-6.400 0c0-1.600 1.200-3.600 3.200-6.600z"/>' : '';
+  return `<svg class="potato${size <= 28 ? ' tiny' : ''}" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">
+    <path class="pb" d="M30 7c13-2 25 8 26 22 1 15-7 28-23 28S7 46 8 31C9 18 18 9 30 7z"/>
+    <ellipse class="pd" cx="19" cy="20" rx="2.400" ry="1.600"/><ellipse class="pd" cx="46" cy="46" rx="2.200" ry="1.500"/><ellipse class="pd" cx="41" cy="14" rx="1.800" ry="1.200"/>
+    <circle class="pc" cx="16.500" cy="38" r="3.400"/><circle class="pc" cx="47.500" cy="38" r="3.400"/>
+    <g class="pl">${acc.includes('shades') ? '' : eyes}${mouth}</g>${sweat}
+    ${acc.includes('shades') ? '<g class="pa-shades"><rect x="15" y="26" width="14" height="10" rx="4.500"/><rect x="35" y="26" width="14" height="10" rx="4.500"/><path d="M29 29.500h6"/></g>' : ''}
+    ${acc.includes('crown') ? '<path class="pa-crown" d="M19 11l3-10 10 7 10-7 3 10z"/>'
+      : acc.includes('leaf') ? '<path class="pa-leaf" d="M32 9c-1-6 3-9 9-9 0 6-3 9-9 9zM31 9c1-5-2-8-8-8 0 5 3 8 8 8z"/>' : ''}</svg>`;
+}
+const MOOD = { lv1: 'happy', lv2: 'calm', lv3: 'peek', lv4: 'startled' };
+
+/* ═════════ 1. 데이터 ═════════ */
+// 혼잡도(crowd)와 경로(routes). 처음에는 저장해 둔 값(data/real.js)으로 시작하고,
+// 서버가 있으면 혼잡도를 실시간 값으로 바꿔 끼운다 (맨 아래 '실시간 데이터').
+const REAL = window.REAL_DATA || { crowd: null, routes: {} };
+
+const H = (h, m = 0) => h * 60 + m;
+const ALL_DAY = [0, H(23, 59)];
+
+// pop: 인기 순위(비교용 일정에 사용) · stay: 기본 체류 시간(분) · hours: 방문 가능 시간
+// cruise: 크루즈 입항일에 붐비는 곳 · morning: 오전 일찍 갔을 때 혼잡도 차감폭 · meal: 식사를 겸할 수 있는 곳
+const PLACES = [
+  { id: 'haeundae',   name: '해운대해수욕장·동백섬', en: 'Haeundae Beach & Dongbaekseom', zone: '동부권',   q: '해운대해수욕장',     lat: 35.1587, lng: 129.1604, stay: 100, hours: ALL_DAY,               pop: 2 },
+  { id: 'gwangalli',  name: '광안리해수욕장',        en: 'Gwangalli Beach',               zone: '동부권',   q: '광안리해수욕장',     lat: 35.1532, lng: 129.1187, stay: 80,  hours: ALL_DAY,               pop: 3 },
+  { id: 'blueline',   name: '해운대 블루라인파크',   en: 'Haeundae Blueline Park',        zone: '동부권',   q: '해운대블루라인파크', lat: 35.1612, lng: 129.1915, stay: 150, hours: [H(9), H(18)],         pop: 7 },
+  { id: 'yonggungsa', name: '해동용궁사',            en: 'Haedong Yonggungsa Temple',     zone: '기장권',   q: '해동용궁사',         lat: 35.1883, lng: 129.2233, stay: 80,  hours: [H(4, 30), H(19, 20)], pop: 6, morning: 25 }, // 운영 시간: 비짓부산 안내 기준
+  { id: 'songjeong',  name: '송정해수욕장',          en: 'Songjeong Beach',               zone: '기장권',   q: '송정해수욕장',       lat: 35.1786, lng: 129.1997, stay: 60,  hours: ALL_DAY,               pop: 11, altOf: ['haeundae'] },
+  { id: 'gamcheon',   name: '감천문화마을',          en: 'Gamcheon Culture Village',      zone: '원도심권', q: '감천문화마을',       lat: 35.0975, lng: 129.0106, stay: 90,  hours: [H(9), H(18)],         pop: 1, morning: 25, cruise: true },
+  { id: 'jagalchi',   name: '자갈치시장',            en: 'Jagalchi Market',               zone: '원도심권', q: '자갈치시장',         lat: 35.0966, lng: 129.0306, stay: 70,  hours: [H(8), H(20)],         pop: 4, cruise: true, meal: true },
+  { id: 'gukje',      name: 'BIFF광장·국제시장',     en: 'BIFF Square & Gukje Market',    zone: '원도심권', q: '국제시장',           lat: 35.1010, lng: 129.0280, stay: 70,  hours: [H(9, 30), H(20)],     pop: 5, cruise: true },
+  { id: 'huinnyeoul', name: '흰여울문화마을',        en: 'Huinnyeoul Culture Village',    zone: '원도심권', q: '흰여울문화마을',     lat: 35.0783, lng: 129.0453, stay: 70,  hours: [H(8), H(19)],         pop: 8 },
+  { id: 'songdo',     name: '송도해상케이블카',      en: 'Songdo Marine Cable Car',       zone: '원도심권', q: '송도해상케이블카',   lat: 35.0760, lng: 129.0170, stay: 90,  hours: [H(9), H(20)],         pop: 10 },
+  { id: 'taejongdae', name: '태종대',                en: 'Taejongdae',                    zone: '원도심권', q: '태종대',             lat: 35.0530, lng: 129.0870, stay: 110, hours: [H(9), H(18)],         pop: 9 },
+  { id: 'dadaepo',    name: '다대포해수욕장',        en: 'Dadaepo Beach',                 zone: '서부권',   q: '다대포해수욕장',     lat: 35.0469, lng: 128.9662, stay: 90,  hours: ALL_DAY,               pop: 12 },
+
+  // ── 추가한 관광지 ──
+  // 좌표는 OpenStreetMap에서 찾은 값 (절영해안산책로·롯데월드는 찾지 못해 대략의 위치).
+  // 받아 둔 경로가 없어 이동 시간은 '예상'으로 나온다. 운영 시간과 체류 시간은 어림값이다.
+  { id: 'thebay',      name: '더베이101',             en: 'The Bay 101',                     zone: '동부권',   q: '더베이101',             lat: 35.1566, lng: 129.1521, stay: 50,  hours: ALL_DAY,         pop: 21 },
+  { id: 'aquarium',    name: '씨라이프 부산아쿠아리움', en: 'SEA LIFE Busan Aquarium',       zone: '동부권',   q: '씨라이프 부산아쿠아리움', lat: 35.1592, lng: 129.1610, stay: 100, hours: [H(10), H(19)],  pop: 22 },
+  { id: 'haeundaemkt', name: '해운대시장',            en: 'Haeundae Market',                 zone: '동부권',   q: '해운대시장',            lat: 35.1616, lng: 129.1624, stay: 50,  hours: [H(10), H(21)],  pop: 23, meal: true, altOf: ['jagalchi'] },
+  { id: 'igidae',      name: '이기대 해안산책로',     en: 'Igidae Coastal Walk',             zone: '동부권',   q: '이기대 해안산책로',     lat: 35.1167, lng: 129.1221, stay: 100, hours: ALL_DAY,         pop: 24, altOf: ['blueline', 'taejongdae'] },
+  { id: 'oryukdo',     name: '오륙도 스카이워크',     en: 'Oryukdo Skywalk',                 zone: '동부권',   q: '오륙도 스카이워크',     lat: 35.1006, lng: 129.1247, stay: 50,  hours: [H(9), H(18)],   pop: 25 },
+  { id: 'unpark',      name: '유엔기념공원',          en: 'UN Memorial Cemetery',            zone: '동부권',   q: '유엔기념공원',          lat: 35.1277, lng: 129.0977, stay: 60,  hours: [H(9), H(17)],   pop: 26 },
+  { id: 'lotteworld',  name: '롯데월드 어드벤처 부산', en: 'Lotte World Adventure Busan',    zone: '기장권',   q: '롯데월드 어드벤처 부산', lat: 35.1960, lng: 129.2130, stay: 240, hours: [H(10), H(20)],  pop: 27 },
+  { id: 'fortysteps',  name: '40계단 테마거리',       en: '40 Steps Culture Street',         zone: '원도심권', q: '40계단 문화관광테마거리', lat: 35.1039, lng: 129.0347, stay: 40, hours: ALL_DAY,         pop: 28, altOf: ['gukje'] },
+  { id: 'maritime',    name: '국립해양박물관',        en: 'National Maritime Museum',        zone: '원도심권', q: '국립해양박물관',        lat: 35.0787, lng: 129.0803, stay: 90,  hours: [H(9), H(18)],   pop: 29 },
+  { id: 'jeoryeong',   name: '절영해안산책로',        en: 'Jeoryeong Coastal Walk',          zone: '원도심권', q: '절영해안산책로',        lat: 35.0745, lng: 129.0480, stay: 60,  hours: ALL_DAY,         pop: 30, altOf: ['huinnyeoul'] },
+  { id: 'songdobeach', name: '송도해수욕장',          en: 'Songdo Beach',                    zone: '원도심권', q: '송도해수욕장',          lat: 35.0755, lng: 129.0173, stay: 60,  hours: ALL_DAY,         pop: 31, altOf: ['haeundae', 'gwangalli'] },
+  { id: 'molundae',    name: '몰운대',                en: 'Molundae',                        zone: '서부권',   q: '몰운대',                lat: 35.0389, lng: 128.9690, stay: 70,  hours: ALL_DAY,         pop: 32, altOf: ['taejongdae'] },
+  { id: 'moca',        name: '부산현대미술관',        en: 'Museum of Contemporary Art Busan', zone: '서부권',  q: '부산현대미술관',        lat: 35.1088, lng: 128.9424, stay: 80,  hours: [H(10), H(18)],  pop: 33 },
+  { id: 'jangnim',     name: '장림포구',              en: 'Jangnim Port',                    zone: '서부권',   q: '장림포구',              lat: 35.0793, lng: 128.9510, stay: 40,  hours: ALL_DAY,         pop: 34, altOf: ['gamcheon'] },
+
+  // ── 지도 범위를 북쪽으로 넓히며 추가한 곳 ── (죽성성당·전포카페거리는 좌표를 찾지 못해 대략의 위치)
+  { id: 'beomeosa',    name: '범어사',                en: 'Beomeosa Temple',                 zone: '중부권',   q: '범어사',                lat: 35.2841, lng: 129.0687, stay: 90,  hours: [H(8), H(17)],   pop: 35 },
+  { id: 'geumgang',    name: '금강공원',              en: 'Geumgang Park',                   zone: '중부권',   q: '금강공원',              lat: 35.2207, lng: 129.0743, stay: 90,  hours: [H(9), H(18)],   pop: 36 },
+  { id: 'dongnae',     name: '동래읍성',              en: 'Dongnae Fortress',                zone: '중부권',   q: '동래읍성',              lat: 35.2092, lng: 129.0878, stay: 60,  hours: ALL_DAY,         pop: 37 },
+  { id: 'citizens',    name: '부산시민공원',          en: 'Busan Citizens Park',             zone: '중부권',   q: '부산시민공원',          lat: 35.1689, lng: 129.0573, stay: 70,  hours: ALL_DAY,         pop: 38 },
+  { id: 'jeonpo',      name: '전포카페거리',          en: 'Jeonpo Cafe Street',              zone: '중부권',   q: '전포카페거리',          lat: 35.1553, lng: 129.0635, stay: 60,  hours: [H(11), H(22)],  pop: 39, meal: true },
+  { id: 'hwangnyeong', name: '황령산 전망대',         en: 'Hwangnyeongsan Observatory',      zone: '중부권',   q: '황령산 봉수대',         lat: 35.1572, lng: 129.0819, stay: 50,  hours: ALL_DAY,         pop: 40 },
+  { id: 'jukseong',    name: '죽성성당(드림세트장)',  en: 'Jukseong Dream Church',           zone: '기장권',   q: '죽성드림세트장',        lat: 35.2413, lng: 129.2480, stay: 40,  hours: ALL_DAY,         pop: 41 },
+  { id: 'ilgwang',     name: '일광해수욕장',          en: 'Ilgwang Beach',                   zone: '기장권',   q: '일광해수욕장',          lat: 35.2611, lng: 129.2337, stay: 60,  hours: ALL_DAY,         pop: 42, altOf: ['haeundae', 'songjeong'] },
+
+  // ── 한산한 대안으로 제안하는 곳 ──
+  // extra: 고르기 전에는 입력 화면에 나오지 않는다 · altOf: 어느 장소와 분위기가 비슷한지 (직접 짝지은 것)
+  // 좌표는 OpenStreetMap에서 찾았거나(해광사·용두산·구름다리·아미산) 대략의 위치이고, 이동 시간은 '예상'으로 나온다.
+  { id: 'dakbatgol',  name: '닥밭골 벽화마을',       en: 'Dakbatgol Mural Village',       zone: '원도심권', q: '닥밭골벽화마을',     lat: 35.1090, lng: 129.0185, stay: 60,  hours: [H(9), H(18)],         pop: 13, extra: true, altOf: ['gamcheon'] },
+  { id: 'bupyeong',   name: '부평깡통시장',          en: 'Bupyeong Kkangtong Market',     zone: '원도심권', q: '부평깡통시장',       lat: 35.1018, lng: 129.0262, stay: 70,  hours: [H(9), H(20)],         pop: 14, extra: true, meal: true, altOf: ['jagalchi', 'gukje'] },
+  { id: 'yongdusan',  name: '용두산공원·부산타워',   en: 'Yongdusan Park & Busan Tower',  zone: '원도심권', q: '용두산공원',         lat: 35.1006, lng: 129.0326, stay: 60,  hours: [H(9), H(21)],         pop: 15, extra: true, altOf: ['gukje'] },
+  { id: 'haegwangsa', name: '해광사·오랑대',         en: 'Haegwangsa Temple & Orangdae',  zone: '기장권',   q: '해광사 기장',        lat: 35.2056, lng: 129.2242, stay: 50,  hours: [H(6), H(18)],         pop: 16, extra: true, altOf: ['yonggungsa'] },
+  { id: 'osiria',     name: '오시리아 해안산책로',   en: 'Osiria Coastal Walk',           zone: '기장권',   q: '오시리아 해안산책로', lat: 35.1925, lng: 129.2265, stay: 70,  hours: ALL_DAY,               pop: 17, extra: true, altOf: ['blueline'] },
+  { id: 'millak',     name: '민락수변공원',          en: 'Millak Waterfront Park',        zone: '동부권',   q: '민락수변공원',       lat: 35.1545, lng: 129.1325, stay: 60,  hours: ALL_DAY,               pop: 18, extra: true, altOf: ['gwangalli'] },
+  { id: 'skybridge',  name: '송도용궁구름다리',      en: 'Songdo Yonggung Sky Bridge',    zone: '원도심권', q: '송도용궁구름다리',   lat: 35.0619, lng: 129.0219, stay: 60,  hours: [H(9), H(18)],         pop: 19, extra: true, altOf: ['huinnyeoul', 'songdo', 'taejongdae'] },
+  { id: 'amisan',     name: '아미산 전망대',         en: 'Amisan Observatory',            zone: '서부권',   q: '아미산전망대',       lat: 35.0529, lng: 128.9608, stay: 50,  hours: [H(9), H(18)],         pop: 20, extra: true, altOf: ['dadaepo'] },
+];
+const ALT_FROM = 60;    // 혼잡도가 이 이상인 장소에만 대안을 찾는다 ('혼잡' 등급부터)
+const ALT_MIN_GAP = 10; // 대안의 혼잡도가 이만큼은 낮아야 제안한다
+const CROWD_FALLBACK = { wd: 30, fri: 35, sat: 55, sun: 55 }; // 예시 값 표에 없는 장소용
+const DEFAULT_PICKS = ['haeundae', 'gwangalli', 'blueline', 'yonggungsa', 'gamcheon', 'jagalchi', 'gukje', 'huinnyeoul'];
+// ── 화면에서의 구분: 부산시 행정구역(16개 구·군) ──
+// 순서는 장소 고르기와 도감에 나오는 순서. tint: 지도에서 이웃한 구끼리 색이 겹치지 않게 나눈 여섯 가지 색.
+const GUS = [
+  { name: '해운대구', en: 'Haeundae-gu', tint: 'c' }, { name: '수영구', en: 'Suyeong-gu', tint: 'f' },
+  { name: '남구', en: 'Nam-gu', tint: 'd' },          { name: '기장군', en: 'Gijang-gun', tint: 'a' },
+  { name: '부산진구', en: 'Busanjin-gu', tint: 'c' }, { name: '동래구', en: 'Dongnae-gu', tint: 'b' },
+  { name: '금정구', en: 'Geumjeong-gu', tint: 'e' },  { name: '중구', en: 'Jung-gu', tint: 'a' },
+  { name: '서구', en: 'Seo-gu', tint: 'd' },          { name: '영도구', en: 'Yeongdo-gu', tint: 'f' },
+  { name: '사하구', en: 'Saha-gu', tint: 'c' },       { name: '동구', en: 'Dong-gu', tint: 'e' },
+  { name: '연제구', en: 'Yeonje-gu', tint: 'a' },     { name: '북구', en: 'Buk-gu', tint: 'd' },
+  { name: '사상구', en: 'Sasang-gu', tint: 'b' },     { name: '강서구', en: 'Gangseo-gu', tint: 'a' },
+];
+const GU = Object.fromEntries(GUS.map(g => [g.name, g]));
+const guName = (name) => lang === 'en' ? GU[name].en : name;
+// 장소가 속한 구·군
+const PLACE_GU = {
+  haeundae: '해운대구', blueline: '해운대구', songjeong: '해운대구', thebay: '해운대구', aquarium: '해운대구', haeundaemkt: '해운대구',
+  gwangalli: '수영구', millak: '수영구',
+  igidae: '남구', oryukdo: '남구', unpark: '남구', hwangnyeong: '남구',
+  yonggungsa: '기장군', lotteworld: '기장군', jukseong: '기장군', ilgwang: '기장군', haegwangsa: '기장군', osiria: '기장군',
+  citizens: '부산진구', jeonpo: '부산진구',
+  geumgang: '동래구', dongnae: '동래구',
+  beomeosa: '금정구',
+  jagalchi: '중구', gukje: '중구', fortysteps: '중구', bupyeong: '중구', yongdusan: '중구',
+  songdo: '서구', songdobeach: '서구', dakbatgol: '서구', skybridge: '서구',
+  huinnyeoul: '영도구', taejongdae: '영도구', maritime: '영도구', jeoryeong: '영도구',
+  gamcheon: '사하구', dadaepo: '사하구', molundae: '사하구', moca: '사하구', jangnim: '사하구', amisan: '사하구',
+};
+PLACES.forEach(p => { p.gu = PLACE_GU[p.id]; });
+
+// ── 일정 계산에서만 쓰는 묶음 (장소의 zone 값) ──
+// 구·군은 서로 맞닿은 곳이 많아서(예: 감천은 사하구, 자갈치는 중구), 하루 동선을 묶을 때는
+// 가까운 구·군끼리 미리 합쳐 둔 다섯 묶음을 쓴다. 화면에는 나오지 않는다.
+const NEAR_ZONES = [['동부권', '기장권'], ['원도심권', '서부권'], ['중부권', '동부권'], ['중부권', '원도심권']].map(z => z.sort().join('+'));
+
+// 요일별 혼잡도 예시 값 (실제 데이터 파일이 없을 때만 쓴다) · wd = 월~목
+const CROWD = {
+  haeundae:   { wd: 35, fri: 45, sat: 70, sun: 65 },
+  gwangalli:  { wd: 40, fri: 55, sat: 85, sun: 60 },
+  blueline:   { wd: 40, fri: 45, sat: 75, sun: 80 },
+  yonggungsa: { wd: 35, fri: 40, sat: 70, sun: 80 },
+  songjeong:  { wd: 25, fri: 30, sat: 55, sun: 55 },
+  gamcheon:   { wd: 45, fri: 50, sat: 65, sun: 60 },
+  jagalchi:   { wd: 40, fri: 45, sat: 60, sun: 55 },
+  gukje:      { wd: 45, fri: 50, sat: 70, sun: 65 },
+  huinnyeoul: { wd: 30, fri: 35, sat: 65, sun: 55 },
+  songdo:     { wd: 35, fri: 40, sat: 70, sun: 70 },
+  taejongdae: { wd: 30, fri: 35, sat: 60, sun: 65 },
+  dadaepo:    { wd: 20, fri: 25, sat: 45, sun: 50 },
+};
+// 혼잡도 값을 다른 장소에서 빌려 온 경우, 그 출처의 영어 이름
+const CROWD_SRC_EN = {
+  blueline: 'Cheongsapo Daritdol Skywalk',
+  huinnyeoul: 'Huinnyeoul Coastal Tunnel',
+  gamcheon: 'the Jagalchi Market and Gukje Market average',
+};
+
+// 지역 변수: 크루즈 입항 예정 (실제 데이터)
+// 출처: 부산항만공사 물류공통포탈 '크루즈 입항스케줄' (chainportal.co.kr)
+// 아래 목록은 서버 없이 열었을 때 쓰는 저장분(2026-11-18 조회, 11.18~12.31)이고,
+// 서버가 있으면 방금 받은 일정으로 통째로 바뀐다.
+// pax는 선박 정원. 부산이 모항인 배(EASTERN VENUS)는 부산에서 타고 내리는 승객이라 제외했습니다.
+const DOCK_YEONGDO = { name: '영도 크루즈터미널', en: 'Yeongdo Cruise Terminal' };
+const DOCK_NORTH = { name: '북항 크루즈터미널', en: 'North Port Cruise Terminal' };
+const DOCKS = {
+  '영도 크루즈터미널': DOCK_YEONGDO, '북항 크루즈터미널': DOCK_NORTH,
+  '국제여객터미널': { name: '국제여객터미널', en: 'International Passenger Terminal' },
+};
+const CRUISE_CALLS = [
+  { d: '2026-11-18', in: '10:00', out: '22:00', ship: 'ADORA MAGIC CITY',     dock: DOCK_YEONGDO, pax: 5246 },
+  { d: '2026-11-22', in: '10:00', out: '22:00', ship: 'ADORA MAGIC CITY',     dock: DOCK_YEONGDO, pax: 5246 },
+  { d: '2026-11-24', in: '09:00', out: '20:00', ship: 'STAR NAVIGATOR',       dock: DOCK_NORTH,   pax: 3044 },
+  { d: '2026-11-26', in: '10:00', out: '22:00', ship: 'ADORA MAGIC CITY',     dock: DOCK_YEONGDO, pax: 5246 },
+  { d: '2026-11-28', in: '07:00', out: '18:00', ship: 'SPECTRUM OF THE SEAS', dock: DOCK_NORTH,   pax: 5622 },
+  { d: '2026-11-30', in: '10:00', out: '22:00', ship: 'ADORA MAGIC CITY',     dock: DOCK_YEONGDO, pax: 5246 },
+  { d: '2026-12-01', in: '08:00', out: '17:00', ship: 'MITSUI OCEAN FUJI',    dock: DOCK_NORTH,   pax: 458 },
+  { d: '2026-12-04', in: '10:00', out: '22:00', ship: 'ADORA MAGIC CITY',     dock: DOCK_YEONGDO, pax: 5246 },
+  { d: '2026-12-06', in: '13:00', out: '20:00', ship: 'MITSUI OCEAN FUJI',    dock: DOCK_NORTH,   pax: 458 },
+  { d: '2026-12-09', in: '08:00', out: '20:00', ship: 'MITSUI OCEAN FUJI',    dock: DOCK_NORTH,   pax: 458 },
+  { d: '2026-12-10', in: '08:00', out: '15:30', ship: 'MITSUI OCEAN SAKURA',  dock: DOCK_NORTH,   pax: 478 },
+  { d: '2026-12-11', in: '08:00', out: '17:00', ship: 'MITSUI OCEAN FUJI',    dock: DOCK_NORTH,   pax: 458 },
+  { d: '2026-12-22', in: '09:00', out: '20:00', ship: 'STAR NAVIGATOR',       dock: DOCK_NORTH,   pax: 3044 },
+  { d: '2026-12-22', in: '09:30', out: '19:00', ship: 'MITSUI OCEAN FUJI',    dock: DOCK_NORTH,   pax: 458 },
+];
+// 아래 세 값은 가정입니다: 정원 합계가 이 이상이면 '대형 입항일'로 보고,
+// 정원 200명당 혼잡도 1점(최대 30점)을, 입항 1시간 뒤부터 출항 1시간 30분 전까지 더합니다.
+const CRUISE_BIG = 2000;
+const CRUISE_PAX_PER_POINT = 200;
+const CRUISE_MAX_ADD = 30;
+const MORNING_BEFORE = H(10, 30);
+const MORNING_DEFAULT = 20;
+
+function cruiseOn(iso) {
+  const ships = CRUISE_CALLS.filter(c => c.d === iso);
+  const pax = ships.reduce((s, c) => s + c.pax, 0);
+  if (pax < CRUISE_BIG) return null;
+  return {
+    ships, pax,
+    add: Math.min(CRUISE_MAX_ADD, Math.round(pax / CRUISE_PAX_PER_POINT)),
+    from: Math.min(...ships.map(c => toMin(c.in))) + 60,
+    to: Math.max(...ships.map(c => toMin(c.out))) - 90,
+  };
+}
+
+const HUBS = [
+  { id: 'H:gimhae', name: '김해공항',                  en: 'Gimhae Airport',                     lat: 35.1730, lng: 128.9460 },
+  { id: 'H:busan',  name: '부산역',                    en: 'Busan Station',                      lat: 35.1151, lng: 129.0415 },
+  { id: 'H:nopo',   name: '부산종합버스터미널 (노포)', en: 'Busan Central Bus Terminal (Nopo)',  lat: 35.2840, lng: 129.0950 },
+  { id: 'H:sasang', name: '부산서부버스터미널 (사상)', en: 'Busan Seobu Bus Terminal (Sasang)',  lat: 35.1625, lng: 128.9850 },
+];
+const LODGINGS = [
+  { id: 'L:haeundae',  name: '해운대',    en: 'Haeundae',      lat: 35.1631, lng: 129.1636 },
+  { id: 'L:gwangalli', name: '광안리',    en: 'Gwangalli',     lat: 35.1560, lng: 129.1150 },
+  { id: 'L:seomyeon',  name: '서면',      en: 'Seomyeon',      lat: 35.1578, lng: 129.0592 },
+  { id: 'L:nampo',     name: '남포동',    en: 'Nampo-dong',    lat: 35.0985, lng: 129.0320 },
+  { id: 'L:busan',     name: '부산역 앞', en: 'Busan Station', lat: 35.1160, lng: 129.0400 },
+];
+
+// 스타일: mul 체류 시간 배율 · cap 하루 최대 장소 수 · w 혼잡도 가중치(이동 1분 대비)
+const PACES = {
+  relaxed:  { label: 'paceRelaxed',  hint: 'hintRelaxed',  mul: 1.15, cap: 4, w: 2.0 },
+  balanced: { label: 'paceBalanced', hint: 'hintBalanced', mul: 1.0,  cap: 4, w: 1.2 },
+  fast:     { label: 'paceFast',     hint: 'hintFast',     mul: 0.85, cap: 5, w: 0.6 },
+};
+
+// 직접 적어 둔 구간 (확인 전 예시). ODsay에서 받은 구간이 있으면 아래에서 덮어쓴다.
+// 여기에도 ODsay에도 없는 구간은 직선거리로 어림한다.
+const ROUTES = {};
+const R = (a, b, mode, min, ab, ba) => {
+  ROUTES[a + '>' + b] = { mode, min, text: ab };
+  ROUTES[b + '>' + a] = { mode, min, text: ba };
+};
+R('H:gimhae', 'L:haeundae', 'subway', 75, '경전철 공항역 → 사상역 환승 → 2호선 해운대역', '2호선 해운대역 → 사상역 환승 → 경전철 공항역');
+R('L:haeundae', 'haeundae', 'walk', 10, '숙소 → 해운대해수욕장', '해운대해수욕장 → 숙소');
+R('haeundae', 'gwangalli', 'subway', 25, '2호선 해운대역 → 광안역 · 도보 10분', '도보 10분 · 2호선 광안역 → 해운대역');
+R('L:haeundae', 'gwangalli', 'subway', 25, '2호선 해운대역 → 광안역 · 도보 10분', '도보 10분 · 2호선 광안역 → 해운대역');
+R('L:haeundae', 'yonggungsa', 'bus', 40, '181번 · 해운대역 → 용궁사·국립수산과학원 하차 · 도보 15분', '도보 15분 · 181번 · 용궁사·국립수산과학원 → 해운대역');
+R('yonggungsa', 'songjeong', 'bus', 15, '181번 · 용궁사 → 송정해수욕장', '181번 · 송정해수욕장 → 용궁사');
+R('yonggungsa', 'blueline', 'bus', 25, '181번 · 용궁사 → 송정정거장 (해변열차 탑승)', '해변열차 송정정거장 하차 · 181번 → 용궁사');
+R('songjeong', 'blueline', 'walk', 10, '송정해수욕장 → 송정정거장 (해변열차 탑승)', '송정정거장 → 송정해수욕장');
+R('blueline', 'L:haeundae', 'walk', 15, '미포정거장 → 숙소', '숙소 → 미포정거장');
+R('blueline', 'haeundae', 'walk', 10, '미포정거장 → 해운대해수욕장', '해운대해수욕장 → 미포정거장');
+R('L:haeundae', 'gamcheon', 'subway', 70, '2호선 해운대역 → 서면역 환승 → 1호선 토성역 6번 출구 → 마을버스 사하1-1 · 서구2 · 서구2-2 → 감정초등학교 하차', '마을버스 사하1-1 · 서구2 · 서구2-2 → 1호선 토성역 → 서면역 환승 → 2호선 해운대역');
+R('gamcheon', 'jagalchi', 'bus', 25, '마을버스 사하1-1 → 토성역 → 1호선 자갈치역', '1호선 자갈치역 → 토성역 → 마을버스 사하1-1');
+R('gamcheon', 'gukje', 'bus', 25, '마을버스 사하1-1 → 토성역 → 1호선 자갈치역 · 도보 5분', '도보 5분 · 1호선 자갈치역 → 토성역 → 마을버스 사하1-1');
+R('gamcheon', 'huinnyeoul', 'bus', 40, '마을버스 → 남포동 환승 → 7번 · 71번', '7번 · 71번 → 남포동 환승 → 마을버스');
+R('gamcheon', 'H:busan', 'subway', 35, '마을버스 사하1-1 → 토성역 → 1호선 부산역', '1호선 부산역 → 토성역 → 마을버스 사하1-1');
+R('jagalchi', 'gukje', 'walk', 10, '자갈치시장 → BIFF광장', 'BIFF광장 → 자갈치시장');
+R('gukje', 'huinnyeoul', 'bus', 20, '남포역 6번 출구 앞 · 7번 · 71번 · 508번 → 흰여울문화마을', '7번 · 71번 · 508번 · 흰여울문화마을 → 남포역');
+R('jagalchi', 'huinnyeoul', 'bus', 20, '남포역 6번 출구 앞 · 7번 · 71번 · 508번 → 흰여울문화마을', '7번 · 71번 · 508번 · 흰여울문화마을 → 남포역');
+R('huinnyeoul', 'H:busan', 'bus', 30, '82번 · 85번 · 508번 · 흰여울문화마을 → 부산역', '82번 · 85번 · 508번 · 부산역 → 흰여울문화마을');
+R('jagalchi', 'H:busan', 'subway', 15, '1호선 자갈치역 → 부산역', '1호선 부산역 → 자갈치역');
+R('gukje', 'H:busan', 'subway', 15, '1호선 남포역 → 부산역', '1호선 부산역 → 남포역');
+R('L:haeundae', 'jagalchi', 'subway', 55, '2호선 해운대역 → 서면역 환승 → 1호선 자갈치역', '1호선 자갈치역 → 서면역 환승 → 2호선 해운대역');
+R('L:haeundae', 'gukje', 'subway', 55, '2호선 해운대역 → 서면역 환승 → 1호선 자갈치역', '1호선 자갈치역 → 서면역 환승 → 2호선 해운대역');
+R('L:haeundae', 'huinnyeoul', 'subway', 75, '2호선 해운대역 → 서면역 환승 → 1호선 남포역 → 7번 · 71번', '7번 · 71번 → 1호선 남포역 → 서면역 환승 → 2호선 해운대역');
+R('L:haeundae', 'H:busan', 'subway', 60, '2호선 해운대역 → 서면역 환승 → 1호선 부산역', '1호선 부산역 → 서면역 환승 → 2호선 해운대역');
+R('huinnyeoul', 'gwangalli', 'subway', 65, '버스 → 남포역 1호선 → 서면역 환승 → 2호선 광안역', '2호선 광안역 → 서면역 환승 → 1호선 남포역 → 버스');
+if (REAL) Object.assign(ROUTES, REAL.routes);
+
+// 정류장·역 이름의 영어 표기. 여기 없는 이름은 한국어 그대로 보여 준다.
+// (ODsay에 영어로 다시 물으면 호출 수가 구간만큼 더 들어서, 받아 둔 이름만 직접 옮겼다.)
+const STOP_EN = {
+  '국제선청사': "Int'l Terminal",
+  '해운대온천사거리': 'Haeundae Oncheon Intersection',
+  '해운대구청어귀삼거리': 'Haeundae-gu Office Junction',
+  '광안리해수욕장': 'Gwangalli Beach',
+  '용궁사.국립수산과학원': 'Yonggungsa Temple',
+  '송정1단지주공': 'Songjeong Jugong Apt. 1',
+  '부산대학병원(토성역)': 'PNU Hospital (Toseong Stn.)',
+  '감천문화마을.부산교육역사관': 'Gamcheon Culture Village',
+  '자갈치역.비프광장': 'Jagalchi Stn. · BIFF Square',
+  '남포동': 'Nampo-dong',
+  '흰여울문화마을': 'Huinnyeoul Culture Village',
+  '부산역': 'Busan Station',
+  '벡스코역.올림픽교차로환승센터': 'BEXCO Stn. Transfer Center',
+  '부산진역 (해양수산부.동구청)': 'Busanjin Stn.',
+  '미포.문탠로드입구': 'Mipo · Moontan Road',
+  '부산데파트': 'Busan Department Store',
+  '영선아파트': 'Yeongseon Apt.',
+  '아동보호종합센터': 'Child Protection Center',
+  '충무동교차로': 'Chungmu-dong Intersection',
+};
+const STATION_EN = {
+  '해운대': 'Haeundae', '벡스코': 'BEXCO', '자갈치': 'Jagalchi', '부산': 'Busan',
+  '부산진': 'Busanjin', '토성': 'Toseong', '남포': 'Nampo', '서면': 'Seomyeon',
+};
+
+/* ═════════ 2. 공통 계산·표기 ═════════ */
+
+const POINT = {};
+[...PLACES, ...HUBS, ...LODGINGS].forEach(p => { POINT[p.id] = p; });
+
+const toMin = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
+const fmtT = (min) => String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0');
+const round5 = (x) => Math.round(x / 5) * 5;
+const round10 = (x) => Math.round(x / 10) * 10;
+const WEEK_KO = '일월화수목금토';
+const WEEK_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEK_EN_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTH_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const wk = (d) => lang === 'en' ? WEEK_EN[d.getDay()] : WEEK_KO[d.getDay()];
+const wkLong = (d) => lang === 'en' ? WEEK_EN_LONG[d.getDay()] : WEEK_KO[d.getDay()];
+
+function fmtMin(min) {
+  const h = Math.floor(min / 60), m = min % 60;
+  if (lang === 'en') return h === 0 ? `${m} min` : (m === 0 ? `${h}h` : `${h}h ${m}m`);
+  if (h === 0) return `${m}분`;
+  return m === 0 ? `${h}시간` : `${h}시간 ${m}분`;
+}
+const parseDate = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const isoDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const fmtDate = (d) => lang === 'en'
+  ? `${MONTH_EN[d.getMonth()]} ${d.getDate()} (${wk(d)})`
+  : `${d.getMonth() + 1}.${d.getDate()} (${wk(d)})`;
+const dowKey = (d) => ({ 0: 'sun', 5: 'fri', 6: 'sat' }[d.getDay()] || 'wd');
+
+function distKm(a, b) {
+  const dy = (a.lat - b.lat) * 111;
+  const dx = (a.lng - b.lng) * 111 * Math.cos((a.lat + b.lat) / 2 * Math.PI / 180);
+  return Math.hypot(dx, dy);
+}
+const pointName = (id) => id.startsWith('L:') ? t('hotel') : nm(POINT[id]);
+
+// 두 지점 사이 이동: 받아 둔 구간 → 가까우면 도보 → 그 밖에는 직선거리로 어림
+function travel(a, b) {
+  const known = ROUTES[a + '>' + b];
+  if (known) return known;
+  const d = distKm(POINT[a], POINT[b]);
+  if (d < 1) return { mode: 'walk', min: Math.max(5, round5(d * 15)), auto: true };
+  return { mode: 'est', min: round5(12 + d * 3.6), est: true };
+}
+
+const MODE_KEY = { subway: 'mSubway', bus: 'mBus', mixed: 'mMixed', walk: 'mWalk', est: 'mEst' };
+
+function stopName(name, isStation) {
+  if (lang !== 'en') return isStation && !name.endsWith('역') ? name + '역' : name;
+  if (isStation) {
+    const en = STATION_EN[name.replace(/역$/, '')];
+    return en ? `${en} Stn.` : name;
+  }
+  return STOP_EN[name] || name;
+}
+// 버스 번호의 영어 표기 (한국어일 때는 그대로)
+const busLabel = (no) => lang !== 'en' ? no : no.replace('공항리무진', 'Airport Limousine ').replace('서구', 'Seogu ').replace('사하', 'Saha ');
+function lineName(seg) {
+  if (lang !== 'en') return seg.line;
+  if (seg.kind === 'subway') return seg.line.replace(/(\d+)호선/, 'Line $1');
+  const line = busLabel(seg.line);
+  return line.startsWith('Airport') ? line : `Bus ${line}`;
+}
+// 이동 한 줄의 설명 문장
+function moveText(item) {
+  const r = item.route;
+  if (r.segs) {
+    return r.segs.map(s => {
+      if (s.kind === 'walk') return t('segWalk', { min: s.min });
+      const v = { line: lineName(s), a: stopName(s.a, s.kind === 'subway'), b: stopName(s.b, s.kind === 'subway') };
+      return t(s.kind === 'subway' ? 'segSubway' : 'segBus', v);
+    }).join(' / ');
+  }
+  if (lang === 'ko' && r.text) return r.text;
+  return `${pointName(item.a)} → ${pointName(item.b)}`;
+}
+
+// 그 시각에 크루즈 승객과 겹치는지
+const cruiseActive = (p, ctx, t) => !!(ctx.cruise && p.cruise && t >= ctx.cruise.from && t <= ctx.cruise.to);
+// 그 날짜의 혼잡도: 실제 예측값 → (예측 범위 밖이면) 실제 값의 요일 평균 → 예시 값
+function dayCrowd(p, date) {
+  const c = REAL && REAL.crowd;
+  if (c && c.byDate[p.id]) {
+    const v = c.byDate[p.id][isoDate(date)];
+    return v !== undefined ? v : c.byDow[p.id][date.getDay()];
+  }
+  return (CROWD[p.id] || CROWD_FALLBACK)[dowKey(date)];
+}
+function baseCrowd(p, ctx) {
+  return dayCrowd(p, ctx.date) + (ctx.cruise && p.cruise ? ctx.cruise.add : 0);
+}
+function crowdAt(p, ctx, time) {
+  let v = dayCrowd(p, ctx.date) + (cruiseActive(p, ctx, time) ? ctx.cruise.add : 0);
+  if (time < MORNING_BEFORE) v -= (p.morning || MORNING_DEFAULT);
+  return Math.max(0, Math.min(100, v));
+}
+function level(v) {
+  if (v >= 80) return { cls: 'lv4', label: t('lv4') };
+  if (v >= 60) return { cls: 'lv3', label: t('lv3') };
+  if (v >= 40) return { cls: 'lv2', label: t('lv2') };
+  return { cls: 'lv1', label: t('lv1') };
+}
+
+/* ═════════ 2-1. 직접 그리는 지도 ═════════ */
+
+const MAP = window.MAP_DATA || null;
+
+// 지도에 쓰는 짧은 이름과 글자 위치. lab: [가로 이동, 세로 이동, 정렬] (픽셀)
+// nudge: 서로 겹치는 표식을 살짝 벌리는 값 [경도, 위도]
+const MAP_LABEL = {
+  haeundae:   { s: '해운대',       sEn: 'Haeundae',         lab: [0, 23, 'middle'] },
+  gwangalli:  { s: '광안리',       sEn: 'Gwangalli',        lab: [0, 23, 'middle'] },
+  blueline:   { s: '블루라인파크', sEn: 'Blueline Park',    lab: [0, -14, 'middle'] },
+  yonggungsa: { s: '해동용궁사',   sEn: 'Yonggungsa',       lab: [-13, 4, 'end'] },
+  songjeong:  { s: '송정',         sEn: 'Songjeong',        lab: [-13, 6, 'end'] },
+  gamcheon:   { s: '감천문화마을', sEn: 'Gamcheon',         lab: [-13, 4, 'end'] },
+  jagalchi:   { s: '자갈치시장',   sEn: 'Jagalchi',         lab: [13, 8, 'start'], nudge: [0.0020, -0.0016] },
+  gukje:      { s: '국제시장',     sEn: 'Gukje Market',     lab: [-11, -10, 'end'], nudge: [-0.0020, 0.0022] },
+  huinnyeoul: { s: '흰여울',       sEn: 'Huinnyeoul',       lab: [13, 4, 'start'] },
+  songdo:     { s: '송도케이블카', sEn: 'Songdo Cable Car', lab: [-13, 8, 'end'] },
+  taejongdae: { s: '태종대',       sEn: 'Taejongdae',       lab: [13, 4, 'start'] },
+  dadaepo:    { s: '다대포',       sEn: 'Dadaepo',          lab: [13, 4, 'start'] },
+  dakbatgol:  { s: '닥밭골',       sEn: 'Dakbatgol',        lab: [-13, -2, 'end'] },
+  bupyeong:   { s: '깡통시장',     sEn: 'Kkangtong Mkt.',   lab: [-12, -10, 'end'], nudge: [-0.0030, 0.0026] },
+  yongdusan:  { s: '용두산공원',   sEn: 'Yongdusan',        lab: [13, -6, 'start'], nudge: [0.0030, 0.0020] },
+  haegwangsa: { s: '해광사',       sEn: 'Haegwangsa',       lab: [-13, -4, 'end'], nudge: [0.0010, 0.0030] },
+  osiria:     { s: '오시리아',     sEn: 'Osiria Walk',      lab: [-13, 4, 'end'] },
+  millak:     { s: '민락수변공원', sEn: 'Millak Park',      lab: [0, -14, 'middle'], nudge: [0.0040, 0.0010] },
+  skybridge:  { s: '용궁구름다리', sEn: 'Sky Bridge',       lab: [-13, 8, 'end'], nudge: [0, -0.0030] },
+  amisan:     { s: '아미산전망대', sEn: 'Amisan',           lab: [-13, 0, 'end'] },
+  thebay:      { s: '더베이101',     sEn: 'The Bay 101',     lab: [-13, 4, 'end'] },
+  aquarium:    { s: '아쿠아리움',    sEn: 'Aquarium',        lab: [13, -8, 'start'], nudge: [0.0045, -0.0030] },
+  haeundaemkt: { s: '해운대시장',    sEn: 'Haeundae Mkt.',   lab: [13, -4, 'start'], nudge: [0.0050, 0.0030] },
+  igidae:      { s: '이기대',        sEn: 'Igidae',          lab: [13, 4, 'start'] },
+  oryukdo:     { s: '오륙도',        sEn: 'Oryukdo',         lab: [13, 6, 'start'] },
+  unpark:      { s: '유엔기념공원',  sEn: 'UN Cemetery',     lab: [-13, 4, 'end'] },
+  lotteworld:  { s: '롯데월드',      sEn: 'Lotte World',     lab: [-13, -4, 'end'] },
+  fortysteps:  { s: '40계단',        sEn: '40 Steps',        lab: [13, -4, 'start'], nudge: [0.0020, 0.0020] },
+  maritime:    { s: '해양박물관',    sEn: 'Maritime Museum', lab: [13, 4, 'start'] },
+  jeoryeong:   { s: '절영산책로',    sEn: 'Jeoryeong Walk',  lab: [13, 10, 'start'], nudge: [0.0020, -0.0020] },
+  songdobeach: { s: '송도해수욕장',  sEn: 'Songdo Beach',    lab: [-13, -6, 'end'], nudge: [-0.0035, 0.0030] },
+  molundae:    { s: '몰운대',        sEn: 'Molundae',        lab: [13, 8, 'start'] },
+  moca:        { s: '현대미술관',    sEn: 'MoCA Busan',      lab: [0, -14, 'middle'] },
+  jangnim:     { s: '장림포구',      sEn: 'Jangnim Port',    lab: [0, -14, 'middle'] },
+  beomeosa:    { s: '범어사',        sEn: 'Beomeosa',        lab: [13, 4, 'start'] },
+  geumgang:    { s: '금강공원',      sEn: 'Geumgang Park',   lab: [-13, 4, 'end'] },
+  dongnae:     { s: '동래읍성',      sEn: 'Dongnae Fortress', lab: [13, 4, 'start'] },
+  citizens:    { s: '시민공원',      sEn: 'Citizens Park',   lab: [-13, 4, 'end'] },
+  jeonpo:      { s: '전포카페거리',  sEn: 'Jeonpo Cafes',    lab: [-13, 8, 'end'] },
+  hwangnyeong: { s: '황령산',        sEn: 'Hwangnyeongsan',  lab: [13, 4, 'start'] },
+  jukseong:    { s: '죽성성당',      sEn: 'Jukseong Church', lab: [-13, 4, 'end'] },
+  ilgwang:     { s: '일광',          sEn: 'Ilgwang',         lab: [-13, 4, 'end'] },
+};
+const HUB_LABEL = {
+  'H:gimhae': [0, 24, 'middle'], 'H:busan': [15, -8, 'start'],
+  'H:nopo': [15, 4, 'start'], 'H:sasang': [0, 24, 'middle'],
+};
+// 숙소 표식이 바로 옆 관광지 핀과 겹치지 않게 살짝 옮긴다
+Object.assign(MAP_LABEL, { 'L:haeundae': { nudge: [0.0060, 0.0070] }, 'L:nampo': { nudge: [0.0070, -0.0040] }, 'L:gwangalli': { nudge: [-0.0060, 0.0050] } });
+// 구·군 이름을 적을 자리: 경계 도형의 무게중심 (km 좌표). 도형이 지도 밖까지 뻗은 곳은 직접 정한 자리.
+const GU_SPOT = {};
+if (MAP) {
+  MAP.busan.forEach(b => {
+    // 여러 조각(섬 포함) 가운데 가장 큰 조각의 무게중심과 가로 폭
+    const ring = b.d.split('M').filter(Boolean)
+      .map(s => s.replace('Z', '').split('L').map(pt => pt.split(',').map(Number)))
+      .sort((p, q) => q.length - p.length)[0];
+    let area = 0, cx = 0, cy = 0;
+    ring.forEach(([x1, y1], i) => {
+      const [x2, y2] = ring[(i + 1) % ring.length], cross = x1 * y2 - x2 * y1;
+      area += cross; cx += (x1 + x2) * cross; cy += (y1 + y2) * cross;
+    });
+    const xs = ring.map(p => p[0]);
+    GU_SPOT[b.name] = { x: cx / (3 * area), y: cy / (3 * area), w: Math.max(...xs) - Math.min(...xs) };
+  });
+  const at = (lng, lat) => ({ x: (lng - MAP.lng0) * MAP.kx, y: (MAP.lat0 - lat) * MAP.ky });
+  Object.assign(GU_SPOT['기장군'] || {}, at(129.200, 35.272));
+  Object.assign(GU_SPOT['강서구'] || {}, at(128.935, 35.185));
+  Object.assign(GU_SPOT['사하구'] || {}, at(128.975, 35.085));
+}
+const SEA_LABEL = [
+  { name: '동해', en: 'East Sea', at: [129.243, 35.110] },
+  { name: '남해', en: 'South Sea', at: [129.150, 35.042] },
+];
+const PIN_H = 17; // 물방울 핀의 뾰족한 끝에서 머리 가운데까지의 높이 (--u = 1일 때)
+const shortName = (p) => lang === 'en' ? MAP_LABEL[p.id].sEn : MAP_LABEL[p.id].s;
+const r1 = (v) => Math.round(v * 10) / 10;
+
+// 지도마다 기억하는 보기 상태. z: 확대 배율(1 = 전체), cx·cy: 화면 가운데(km 좌표, null = 기본 위치)
+const mapViews = { form: { z: 1, cx: null, cy: null }, result: { z: 1, cx: null, cy: null }, dex: { z: 1, cx: null, cy: null } };
+const MAX_ZOOM = 6;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+// 지도에 담을 범위와 좌표 변환. 기본 범위는 남쪽 해안에서 범어사·일광까지 장소가 모두 들어오는 넓이이고,
+// 범위 밖의 출발·도착지나 숙소가 있으면 거기까지 넓힌다.
+// 지도는 실제 화면 폭에 맞춰 그리고, 확대하면 위치만 벌어지고 글자·표식 크기는 그대로다.
+function mapFrame(extraIds, view, box) {
+  let w = 128.905, e = 129.285, s = 35.020, n = 35.305;
+  extraIds.forEach(id => {
+    const p = POINT[id];
+    w = Math.min(w, p.lng - 0.03); e = Math.max(e, p.lng + 0.03);
+    s = Math.min(s, p.lat - 0.025); n = Math.max(n, p.lat + 0.025);
+  });
+  const X = (lng) => (lng - MAP.lng0) * MAP.kx, Y = (lat) => (MAP.lat0 - lat) * MAP.ky;
+  const bx = X(w), by = Y(n), wKm = X(e) - bx, hKm = Y(s) - by;
+
+  // 숨겨진 화면에서는 폭을 잴 수 없으니 마지막으로 잰 값을 쓴다
+  const W = Math.max(260, Math.round(box.clientWidth || box._lastWidth || 760));
+  box._lastWidth = W;
+  const H = Math.round(W * hKm / wKm);
+
+  const z = clamp(view.z, 1, MAX_ZOOM), halfW = wKm / (2 * z), halfH = hKm / (2 * z);
+  const cx = clamp(view.cx === null ? bx + wKm / 2 : view.cx, bx + halfW, bx + wKm - halfW);
+  const cy = clamp(view.cy === null ? by + hKm / 2 : view.cy, by + halfH, by + hKm - halfH);
+  view.z = z; view.cx = z === 1 ? null : cx; view.cy = z === 1 ? null : cy;
+
+  const k = W / wKm * z, x0 = cx - halfW, y0 = cy - halfH;
+  const u = clamp(W / 760 * z, 0.62, 1);
+  return { W, H, k, x0, y0, z, u, wKm, hKm, px: (lng) => (X(lng) - x0) * k, py: (lat) => (Y(lat) - y0) * k };
+}
+function mapPos(f, id) {
+  const p = POINT[id], nudge = (MAP_LABEL[id] || {}).nudge || [0, 0];
+  return [f.px(p.lng + nudge[0]), f.py(p.lat + nudge[1])];
+}
+function mapText(f, x, y, lab, text) {
+  return `<text x="${r1(x + lab[0] * f.u)}" y="${r1(y + lab[1] * f.u)}" text-anchor="${lab[2]}">${text}</text>`;
+}
+// 지도 바탕: 물결 무늬 바다, 구·군마다 색을 칠한 땅, 구·군·바다 이름, 나침반과 축척
+// id: 한 페이지에 지도가 여럿이라 무늬 이름이 겹치지 않게 붙이는 이름
+function mapBase(f, id) {
+  // 구·군 이름: 도형이 이름보다 좁거나 지도 밖이면 적지 않는다 (확대하면 나타난다)
+  const zones = GUS.map(g => {
+    const spot = GU_SPOT[g.name];
+    if (!spot) return '';
+    const x = (spot.x - f.x0) * f.k, y = (spot.y - f.y0) * f.k, label = guName(g.name);
+    const need = label.length * (lang === 'en' ? 7.5 : 13) * f.u;
+    if (spot.w * f.k < need || x < need / 2 || x > f.W - need / 2 || y < 14 || y > f.H - 10) return '';
+    return `<text class="zone-label tl-${g.tint}" text-anchor="middle" x="${r1(x)}" y="${r1(y)}">${label}</text>`;
+  }).join('');
+  const seas = SEA_LABEL.map(s =>
+    `<text class="sea-label" text-anchor="middle" x="${r1(f.px(s.at[0]))}" y="${r1(f.py(s.at[1]))}">${nm(s)}</text>`).join('');
+  // 축척: 화면 폭의 1/3을 넘지 않는 가장 큰 단위
+  const km = [10, 5, 2, 1].find(v => v * f.k < f.W / 3) || 1, bar = r1(km * f.k);
+  return `<defs>
+      <linearGradient id="sea-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sea-a"/><stop offset="1" class="sea-b"/></linearGradient>
+      <pattern id="wave-${id}" width="46" height="20" patternUnits="userSpaceOnUse"><path class="wave" d="M0 10q5.750-5 11.500 0t11.500 0 11.500 0 11.500 0"/></pattern>
+    </defs>
+    <rect width="${f.W}" height="${f.H}" fill="url(#sea-${id})"/>
+    <rect width="${f.W}" height="${f.H}" fill="url(#wave-${id})"/>
+    <g class="landwrap"><g class="land" transform="scale(${f.k}) translate(${-f.x0} ${-f.y0})">
+      ${MAP.other.map(d => `<path class="other" d="${d}"/>`).join('')}${MAP.busan.map(b => `<path class="t-${(GU[b.name] || { tint: 'a' }).tint}" d="${b.d}"/>`).join('')}
+    </g></g>
+    ${seas}${zones}
+    <g class="scalebar" transform="translate(14 ${f.H - 12})"><path d="M0-5V0H${bar}V-5"/><text x="${r1(bar / 2)}" y="-5" text-anchor="middle">${km}km</text></g>
+    <g class="compass" transform="translate(${f.W - 30} ${f.H - 32})"><circle r="15"/><path class="north" d="M0-11 4 0H-4z"/><path class="south" d="M0 11 4 0H-4z"/><text y="-18" text-anchor="middle">N</text></g>`;
+}
+
+// 물방울 모양 핀. (x, y)가 뾰족한 끝, 머리 가운데는 그 위 PIN_H.
+function pinPath(x, y, u) {
+  const n = (v) => r1(v * u);
+  return `M${r1(x)} ${r1(y)}c${n(-7)} ${n(-9)} ${n(-9)} ${n(-13)} ${n(-9)} ${n(-17)}a${n(9)} ${n(9)} 0 1 1 ${n(18)} 0c0 ${n(4)} ${n(-2)} ${n(8)} ${n(-9)} ${n(17)}z`;
+}
+// 핀 머리를 기준으로 한 이름표
+const pinText = (f, x, y, lab, text) => mapText(f, x, y - PIN_H * f.u, lab, text);
+
+// 출발·도착지(공항은 비행기, 그 밖에는 열차·버스)와 숙소(집) 표식
+const GLYPH = {
+  plane: 'M0-7l1.800 4.500 6.200 3v2l-6.200-1.600-.4 3.400 2 1.500v1.400l-3.400-1-3.400 1v-1.400l2-1.500-.4-3.400-6.200 1.600v-2l6.200-3z',
+  rail: 'M-4.500-6h9a1.500 1.500 0 0 1 1.500 1.500v7a1.500 1.500 0 0 1-1.500 1.500h-9a1.500 1.500 0 0 1-1.500-1.500v-7a1.500 1.500 0 0 1 1.500-1.500zm.5 2v3.500h8v-3.500zm1 6.300a1 1 0 1 0 0 .01zm6 0a1 1 0 1 0 0 .01zm-8 3.200-1.500 2h1.800l1.500-2zm8.500 0h-1.800l1.500 2h1.800z',
+  home: 'M0-7 7-1v8h-4.500v-5h-5v5h-4.500v-8z',
+};
+function mapHubs(f, hubIds, lodgingId) {
+  const u = f.u;
+  const badge = (x, y, glyph) => `<circle class="badge" cx="${r1(x)}" cy="${r1(y)}" r="${r1(11 * u)}"/>
+    <path class="glyph" fill-rule="evenodd" transform="translate(${r1(x)} ${r1(y)}) scale(${r1(u)})" d="${GLYPH[glyph]}"/>`;
+  let out = '';
+  [...new Set(hubIds)].forEach(id => {
+    const [x, y] = mapPos(f, id);
+    out += `<g class="hub">${badge(x, y, id === 'H:gimhae' ? 'plane' : 'rail')}${mapText(f, x, y, HUB_LABEL[id], nm(POINT[id]).replace(/ \(.*\)$/, ''))}</g>`;
+  });
+  if (lodgingId) {
+    const [x, y] = mapPos(f, lodgingId);
+    out += `<g class="hub home">${badge(x, y, 'home')}${mapText(f, x, y, [0, -15, 'middle'], t('cLodging'))}</g>`;
+  }
+  return out;
+}
+// 지도 한 장을 상자에 그린다. 확대했을 때만 한 손가락 끌기를 지도가 받고, 아니면 페이지가 스크롤된다.
+// animate: 동선이 순서대로 그려지는 움직임을 넣을지 (움직임 줄이기를 켠 기기에서는 넣지 않는다)
+function mapDraw(box, f, inner, label, animate) {
+  box._frame = f;
+  const moving = animate && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  box.innerHTML = `<svg class="map${moving ? ' animate' : ''}" viewBox="0 0 ${f.W} ${f.H}" role="group" aria-label="${label}"
+      style="--u:${f.u};touch-action:${f.z > 1 ? 'none' : 'pan-y'}"><g class="vp">${inner}</g></svg>
+    <div class="mapctl">
+      <button type="button" data-zoom="in" aria-label="${t('zoomIn')}" title="${t('zoomIn')}"${f.z >= MAX_ZOOM ? ' disabled' : ''}>+</button>
+      <button type="button" data-zoom="out" aria-label="${t('zoomOut')}" title="${t('zoomOut')}"${f.z <= 1 ? ' disabled' : ''}>−</button>
+      <button type="button" data-zoom="reset"${f.z <= 1 ? ' disabled' : ''}>${t('zoomReset')}</button>
+    </div>`;
+}
+
+// 확대·이동 조작. key: mapViews 의 이름, rerender: 그 지도를 다시 그리는 함수
+function setupMapGestures(box, key, rerender) {
+  const view = mapViews[key];
+  const pointers = new Map();
+  let gesture = null;      // { type: 'pan' | 'pinch', ... }
+  let dragged = false;     // 끌었으면 뒤따르는 클릭을 무시한다
+  const svgRect = () => box.querySelector('svg').getBoundingClientRect();
+  const spread = () => { const [a, b] = [...pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+
+  // 화면의 한 점을 그대로 둔 채 배율을 바꾼다
+  function zoomAt(factor, clientX, clientY) {
+    const f = box._frame, r = svgRect();
+    const fx = (clientX - r.left) / r.width, fy = (clientY - r.top) / r.height;
+    const kmX = f.x0 + fx * f.wKm / f.z, kmY = f.y0 + fy * f.hKm / f.z;
+    const z = clamp(f.z * factor, 1, MAX_ZOOM);
+    view.z = z;
+    view.cx = kmX + (0.5 - fx) * f.wKm / z;
+    view.cy = kmY + (0.5 - fy) * f.hKm / z;
+    rerender();
+  }
+
+  box.addEventListener('click', (e) => {
+    if (dragged) { dragged = false; e.stopPropagation(); e.preventDefault(); return; }
+    const btn = e.target.closest('button[data-zoom]');
+    if (!btn) return;
+    e.stopPropagation();
+    if (btn.dataset.zoom === 'reset') { view.z = 1; view.cx = view.cy = null; rerender(); return; }
+    const r = svgRect();
+    zoomAt(btn.dataset.zoom === 'in' ? 1.6 : 1 / 1.6, r.left + r.width / 2, r.top + r.height / 2);
+  }, true);
+
+  // 트랙패드 오므리기(Ctrl+휠)만 확대로 받는다. 그냥 휠은 페이지 스크롤.
+  box.addEventListener('wheel', (e) => {
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    zoomAt(e.deltaY < 0 ? 1.25 : 0.8, e.clientX, e.clientY);
+  }, { passive: false });
+
+  box.addEventListener('dblclick', (e) => {
+    if (e.target.closest('.mapctl, [data-pick]')) return;
+    e.preventDefault();
+    zoomAt(1.8, e.clientX, e.clientY);
+  });
+
+  box.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.mapctl')) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) { gesture = { type: 'pan', x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; dragged = false; }
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      gesture = { type: 'pinch', start: spread(), factor: 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+      dragged = true;
+    }
+  });
+
+  // 조작 중에는 그림 전체를 통째로 움직여 보여 주고, 손을 떼면 그 상태로 다시 그린다
+  box.addEventListener('pointermove', (e) => {
+    if (!gesture || !pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const f = box._frame, r = svgRect(), unit = f.W / r.width, vp = box.querySelector('.vp');
+    if (gesture.type === 'pan' && pointers.size === 1) {
+      if (f.z <= 1) return;
+      const dx = e.clientX - gesture.x, dy = e.clientY - gesture.y;
+      if (!dragged && Math.hypot(dx, dy) < 6) return;
+      dragged = true;
+      gesture.dx = dx; gesture.dy = dy;
+      vp.setAttribute('transform', `translate(${r1(dx * unit)} ${r1(dy * unit)})`);
+    } else if (gesture.type === 'pinch' && pointers.size === 2) {
+      gesture.factor = spread() / gesture.start;
+      const ox = (gesture.mx - r.left) * unit, oy = (gesture.my - r.top) * unit;
+      vp.setAttribute('transform', `translate(${r1(ox)} ${r1(oy)}) scale(${gesture.factor.toFixed(3)}) translate(${r1(-ox)} ${r1(-oy)})`);
+    }
+  });
+
+  function finish(e) {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    if (!gesture) return;
+    const g = gesture, f = box._frame;
+    if (g.type === 'pinch') {
+      gesture = null; pointers.clear();
+      zoomAt(g.factor, g.mx, g.my);
+    } else if (pointers.size === 0) {
+      gesture = null;
+      if (!dragged) return;
+      const kmPerPx = f.wKm / f.z / svgRect().width;
+      view.cx = f.x0 + f.wKm / f.z / 2 - g.dx * kmPerPx;
+      view.cy = f.y0 + f.hKm / f.z / 2 - g.dy * kmPerPx;
+      rerender();
+    }
+  }
+  box.addEventListener('pointerup', finish);
+  box.addEventListener('pointercancel', finish);
+  box.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') finish(e); });
+}
+
+/* ═════════ 3. 일정 생성 ═════════ */
+
+// 입력값 → 여행 정보(날짜별 출발점·도착점·쓸 수 있는 시간)
+function buildTrip(input) {
+  const a = parseDate(input.arrDate), d = parseDate(input.depDate);
+  const n = Math.round((d - a) / 86400000) + 1;
+  const ctx = [];
+  for (let i = 0; i < n; i++) {
+    const date = new Date(a.getFullYear(), a.getMonth(), a.getDate() + i);
+    const first = i === 0, last = i === n - 1;
+    ctx.push({
+      i, first, last, date,
+      cruise: cruiseOn(isoDate(date)),
+      from: first ? input.arrHub : input.lodging,
+      to: last ? input.depHub : input.lodging,
+      start: first ? toMin(input.arrTime) : (last ? H(8, 30) : H(9)),
+      limit: last ? toMin(input.depTime) - 40 : H(21, 30),
+    });
+  }
+  return {
+    input, n, ctx, single: n === 1,
+    lodging: input.lodging,
+    depTime: toMin(input.depTime),
+    pace: PACES[input.pace],
+    sel: PLACES.filter(p => input.picks.includes(p.id)),
+  };
+}
+
+// 하루 일정을 시간순으로 따라가며 계산. 시간 안에 못 끝내면 null.
+// build 가 false 면 비용만 계산한다 (조합을 따질 때 수만 번 불린다).
+function simulate(ctx, order, T, build) {
+  const items = [];
+  const push = (make) => { if (build) items.push(make()); };
+  let time = ctx.start, cur = ctx.from, moves = 0, crowdSum = 0, lunch = false, dinner = false;
+
+  const leg = (to) => {
+    if (cur === to) return 0;
+    const r = travel(cur, to), from = cur;
+    push(() => ({ t: 'move', mode: r.mode, min: r.min, route: r, a: from, b: to, sample: !r.real && !r.est && !r.auto && r.mode !== 'walk' }));
+    time += r.min; moves += r.min; cur = to;
+    return r.min;
+  };
+  const meals = (more) => {
+    if (!lunch && time >= H(11, 30) && time <= H(14, 30)) {
+      const at = time, where = cur;
+      push(() => ({ t: 'stay', time: at, title: t('stLunch'), sub: t('near', { name: pointName(where) }) }));
+      time += 60; lunch = true;
+    }
+    if (!dinner && more && time >= H(17, 30)) {
+      const at = time, where = cur;
+      push(() => ({ t: 'stay', time: at, title: t('stDinner'), sub: t('near', { name: pointName(where) }), dinner: true, where }));
+      time += 70; dinner = true;
+    }
+  };
+
+  if (ctx.first) {
+    const at = time;
+    push(() => ({ t: 'stay', time: at, title: t('stArrive', { hub: nm(POINT[ctx.from]) }) }));
+    if (!T.single) {
+      leg(T.lodging);
+      const at2 = time;
+      push(() => ({ t: 'stay', time: at2, title: t('stCheckin'), sub: t('stCheckinSub', { lodging: nm(POINT[T.lodging]) }) }));
+      time += 30;
+    }
+  } else if (ctx.last) {
+    const at = time;
+    push(() => ({ t: 'stay', time: at, title: t('stCheckout'), checkout: true }));
+  } else {
+    const at = time;
+    push(() => ({ t: 'stay', time: at, title: t('stLeave') }));
+  }
+
+  let prev = null;
+  for (let k = 0; k < order.length; k++) {
+    const p = order[k];
+    meals(true);
+    const legMin = leg(p.id);
+    if (time < p.hours[0]) time = p.hours[0];
+    const stay = round10(p.stay * T.pace.mul);
+    if (time + stay > p.hours[1]) return null;
+    const crowd = crowdAt(p, ctx, time);
+    let mealHere = false;
+    if (p.meal && !lunch && time >= H(11) && time <= H(13, 30)) { lunch = true; mealHere = true; }
+    crowdSum += crowd;
+    const start = time, before = prev;
+    push(() => ({ t: 'place', p, start, end: start + stay, crowd, legMin, prev: before, mealHere, cruiseHit: cruiseActive(p, ctx, start), lastStop: ctx.last && k === order.length - 1 }));
+    time += stay; prev = p;
+  }
+  if (order.length) meals(false);
+
+  const backMin = leg(ctx.to);
+  if (order.length && time > ctx.limit) return null;
+
+  const end = time;
+  if (ctx.last) {
+    const spare = T.depTime - end;
+    push(() => ({ t: 'stay', time: end, title: t('stArrive', { hub: nm(POINT[ctx.to]) }), sub: t('stSpare', { time: fmtT(T.depTime), spare: fmtMin(Math.max(0, spare)) }), arrive: true, warn: spare < 40 }));
+  } else if (order.length) {
+    push(() => ({ t: 'stay', time: end, title: t('stBack'), sub: end < H(17) ? t('stBackSub') : '' }));
+  }
+  return { items, moves, crowdSum, end, backMin, order };
+}
+
+function permutations(arr) {
+  if (arr.length <= 1) return [arr];
+  const out = [];
+  arr.forEach((x, i) => {
+    for (const rest of permutations([...arr.slice(0, i), ...arr.slice(i + 1)])) out.push([x, ...rest]);
+  });
+  return out;
+}
+const popcount = (m) => { let c = 0; while (m) { c += m & 1; m >>= 1; } return c; };
+
+// 혼잡도 반영 일정: 어느 장소를 어느 날에 넣을지 모든 조합을 따져
+// (이동 시간 + 혼잡도 × 가중치)가 가장 작은 배치를 고릅니다.
+function generateOurs(T) {
+  const n = T.sel.length, full = (1 << n) - 1;
+  const DROP = 5000; // 장소를 못 넣었을 때의 벌점
+  const memo = new Map();
+
+  const dayBest = (i, mask) => {
+    const key = i * 8192 + mask;
+    if (memo.has(key)) return memo.get(key);
+    const places = T.sel.filter((_, k) => (mask >> k) & 1);
+    let best = null;
+    // 하루에 몰아넣거나 빈 날을 남기지 않도록 하는 벌점
+    let spread = places.length ? 10 * places.length ** 2 : 150;
+    const zones = [...new Set(places.map(p => p.zone))];
+    // 서로 붙어 있지 않은 두 권역을 하루에 섞으면 벌점
+    if (zones.length === 2 && !NEAR_ZONES.includes(zones.slice().sort().join('+'))) spread += 60;
+    if (zones.length <= 2) { // 하루 최대 두 권역
+      for (const perm of permutations(places)) {
+        const r = simulate(T.ctx[i], perm, T, false);
+        if (!r) continue;
+        const cost = r.moves + r.crowdSum * T.pace.w + spread;
+        if (!best || cost < best.cost - 1e-9) best = { cost, perm };
+      }
+    }
+    memo.set(key, best);
+    return best;
+  };
+
+  let dp = new Map([[0, { cost: 0, picks: [] }]]);
+  for (let i = 0; i < T.n; i++) {
+    const next = new Map();
+    for (const [mask, st] of dp) {
+      const rest = full & ~mask;
+      for (let sub = rest; ; sub = (sub - 1) & rest) {
+        if (popcount(sub) <= T.pace.cap) {
+          const b = dayBest(i, sub);
+          if (b) {
+            const nmask = mask | sub, cost = st.cost + b.cost;
+            const old = next.get(nmask);
+            if (!old || cost < old.cost - 1e-9) next.set(nmask, { cost, picks: [...st.picks, b.perm] });
+          }
+        }
+        if (sub === 0) break;
+      }
+    }
+    dp = next;
+  }
+
+  let best = null, bestMask = 0;
+  for (const [mask, st] of dp) {
+    const total = st.cost + DROP * (n - popcount(mask));
+    if (!best || total < best.total - 1e-9) { best = { total, picks: st.picks }; bestMask = mask; }
+  }
+  return {
+    days: best.picks.map((perm, i) => simulate(T.ctx[i], perm, T, true)),
+    dropped: T.sel.filter((_, k) => !((bestMask >> k) & 1)),
+  };
+}
+
+// 비교용 일정: 인기 순서대로, 들어가는 만큼 앞 날짜부터 채웁니다. 요일·혼잡도는 보지 않습니다.
+function generateNaive(T) {
+  let remaining = [...T.sel].sort((a, b) => a.pop - b.pop);
+  const days = [];
+  for (const ctx of T.ctx) {
+    const order = [];
+    for (const p of [...remaining]) {
+      if (order.length >= T.pace.cap) break;
+      if (simulate(ctx, [...order, p], T, false)) {
+        order.push(p);
+        remaining = remaining.filter(x => x !== p);
+      }
+    }
+    days.push(simulate(ctx, order, T, true));
+  }
+  return { days, dropped: remaining };
+}
+
+// 계산된 일정에 설명·안내·제휴 카드를 붙입니다.
+function annotate(plan, T, kind) {
+  const cruiseDay = T.ctx.find(c => c.cruise);
+  const cruisePicks = T.sel.filter(p => p.cruise);
+  const farFromHub = !T.single && distKm(POINT[T.lodging], POINT[T.input.depHub]) > 2;
+  let dinnerCardUsed = false;
+
+  plan.days.forEach((day, i) => {
+    const ctx = T.ctx[i];
+    const places = day.items.filter(it => it.t === 'place');
+    day.ctx = ctx;
+    day.crowds = places.map(it => it.crowd);
+    day.zone = [...new Set(places.map(it => guName(it.p.gu)))].join(' · ') || t('travelDay');
+    day.zoneSub = places.map(it => nm(it.p)).join(' · ');
+    const hit = places.filter(it => it.cruiseHit);
+    const dodged = places.filter(it => ctx.cruise && it.p.cruise && !it.cruiseHit); // 입항일이지만 승객이 없는 시간대
+    day.cruiseHits = hit.length;
+
+    if (kind === 'ours') {
+      let cruiseSaid = false;
+      for (const it of places) {
+        const why = [];
+        if (it.p.cruise && cruiseDay && !ctx.cruise && !cruiseSaid) {
+          why.push(t('whyCruiseAvoid', { cruiseDay: wkLong(cruiseDay.date), day: wkLong(ctx.date) }));
+          cruiseSaid = true;
+        }
+        if (dodged.includes(it)) why.push(t('whyDodge'));
+        if (it.start < MORNING_BEFORE) why.push(t('whyMorning'));
+        const others = T.ctx.filter(c => c !== ctx).map(c => baseCrowd(it.p, c));
+        if (others.length && others.every(v => v > baseCrowd(it.p, ctx))) why.push(t('whyQuietDay'));
+        if (it.mealHere) why.push(t('whyMeal'));
+        if (it.lastStop) why.push(t('whyLast', { hub: nm(POINT[ctx.to]), min: day.backMin }));
+        if (it.prev && it.legMin <= 25) why.push(t('whyNear', { prev: nm(it.prev), min: it.legMin }));
+        it.why = why.slice(0, 2).join(' ');
+
+        // 한산한 대안: 분위기가 비슷하다고 짝지어 둔 곳 가운데, 같은 날 같은 시각의 혼잡도가 충분히 낮은 곳
+        if (it.crowd >= ALT_FROM && REAL.crowd) {
+          const stayOf = (a) => round10(a.stay * T.pace.mul);
+          it.alt = PLACES
+            .filter(a => (a.altOf || []).includes(it.p.id) && !T.input.picks.includes(a.id) && REAL.crowd.byDate[a.id])
+            .filter(a => it.start >= a.hours[0] && it.start + stayOf(a) <= a.hours[1])
+            .map(a => ({ p: a, crowd: crowdAt(a, ctx, it.start) }))
+            .filter(c => c.crowd <= it.crowd - ALT_MIN_GAP)
+            .sort((x, y) => x.crowd - y.crowd)[0] || null;
+        }
+      }
+      if (ctx.cruise && cruisePicks.length && !hit.length) {
+        day.banner = { text: dodged.length
+          ? t('banDodge', { from: fmtT(ctx.cruise.from), to: fmtT(ctx.cruise.to) })
+          : t('banMoved', { names: cruisePicks.map(nm).join(', ') }) };
+      } else if (ctx.last && places.length) {
+        day.banner = { text: t('banLast', { hub: nm(POINT[ctx.to]), time: fmtT(day.end), spare: fmtMin(Math.max(0, T.depTime - day.end)) }) };
+      } else if (ctx.first && ctx.start >= H(12)) {
+        day.banner = { text: t('banFirst') };
+      }
+
+      // 제휴 카드 (표시 방식 예시)
+      const out = [];
+      for (const it of day.items) {
+        out.push(it);
+        if (it.checkout && farFromHub) {
+          out.push({ t: 'partner', title: t('pLuggage', { hub: nm(POINT[ctx.to]) }), desc: t('pLuggageWhy') });
+        }
+        if (it.dinner && !dinnerCardUsed) {
+          out.push({ t: 'partner', title: t('pDinner', { name: pointName(it.where) }), desc: t('pDinnerWhy') });
+          dinnerCardUsed = true;
+        }
+        if (it.t === 'place' && it.p.id === 'blueline') {
+          out.push({ t: 'partner', title: t('pCapsule', { time: fmtT(Math.ceil((it.start + 45) / 30) * 30) }), desc: t('pCapsuleWhy') });
+        }
+      }
+      day.items = out;
+    } else {
+      for (const it of places) {
+        if (it.cruiseHit) { it.why = t('whyNaiveCruise'); it.warn = true; }
+      }
+      if (hit.length) day.banner = { warn: true, text: t('banNaiveCruise', { n: hit.length }) };
+      else if (day.moves >= 180) day.banner = { warn: true, text: t('banNaiveMoves', { moves: fmtMin(day.moves) }) };
+    }
+  });
+  return plan;
+}
+
+function planStats(plan) {
+  const crowds = plan.days.flatMap(d => d.crowds);
+  return {
+    moves: plan.days.reduce((s, d) => s + d.moves, 0),
+    avg: crowds.length ? Math.round(crowds.reduce((a, b) => a + b, 0) / crowds.length) : 0,
+    busy: crowds.filter(v => v >= 80).length, // '매우 혼잡' 등급
+    total: crowds.length,
+    cruiseHits: plan.days.reduce((s, d) => s + d.cruiseHits, 0),
+    maxDayMoves: Math.max(...plan.days.map(d => d.moves)),
+  };
+}
+
+/* ═════════ 4. 입력 화면 ═════════ */
+
+const $ = (id) => document.getElementById(id);
+const form = { picks: new Set(DEFAULT_PICKS), lodging: 'L:haeundae', pace: 'balanced', arrHub: 'H:gimhae', depHub: 'H:busan' };
+
+function renderForm() {
+  // 구·군별로 묶어 보여 준다 (고를 장소가 없는 구·군은 건너뛴다)
+  $('place-picker').innerHTML = GUS.map(g => {
+    const list = PLACES.filter(p => p.gu === g.name && (!p.extra || form.picks.has(p.id)));
+    if (!list.length) return '';
+    return `<div class="zone-row">
+      <div class="zone-name">${guName(g.name)}</div>
+      <div class="chips">${list.map(p =>
+        `<button type="button" class="chip" data-pick="${p.id}" aria-pressed="${form.picks.has(p.id)}">${nm(p)}</button>`).join('')}</div>
+    </div>`;
+  }).join('');
+  $('pick-count').textContent = t('pickCount', { n: form.picks.size });
+
+  $('lodging').innerHTML = LODGINGS.map(l =>
+    `<button type="button" data-lodging="${l.id}" aria-pressed="${form.lodging === l.id}">${nm(l)}</button>`).join('');
+  $('pace').innerHTML = Object.entries(PACES).map(([k, v]) =>
+    `<button type="button" data-pace="${k}" aria-pressed="${form.pace === k}">${t(v.label)}</button>`).join('');
+  $('pace-hint').textContent = t(PACES[form.pace].hint);
+
+  const options = (selected) => HUBS.map(h => `<option value="${h.id}"${h.id === selected ? ' selected' : ''}>${nm(h)}</option>`).join('');
+  $('arr-hub').innerHTML = options(form.arrHub);
+  $('dep-hub').innerHTML = options(form.depHub);
+  renderFormMap();
+  renderCruiseInfo();
+}
+
+// 입력 화면 지도: 장소 12곳을 한눈에 보고, 눌러서 고른다 (아래 버튼들과 같은 선택을 공유)
+function renderFormMap() {
+  const box = $('form-map');
+  if (!MAP) { box.hidden = true; $('form-map-hint').hidden = true; return; }
+  const f = mapFrame([form.arrHub, form.depHub, form.lodging], mapViews.form, box);
+  const u = f.u;
+  const picks = PLACES.filter(p => !p.extra || form.picks.has(p.id)).map(p => {
+    const [x, y] = mapPos(f, p.id), on = form.picks.has(p.id);
+    // 장소가 많아서, 이름은 고른 곳과 확대했을 때만 적는다 (안 고른 곳은 작은 점 + 마우스를 올리면 이름)
+    const head = y - PIN_H * u; // 핀 머리 가운데
+    // 고른 곳은 체크가 든 핀, 안 고른 곳은 작은 점. 이름은 고른 곳과 확대했을 때만 적는다.
+    const shape = on
+      ? `<path class="pin" d="${pinPath(x, y, u)}"/><path class="tick" d="M${r1(x - 4 * u)} ${r1(head)}l${r1(3 * u)} ${r1(3 * u)} ${r1(5 * u)} ${r1(-6 * u)}"/>`
+      : `<circle class="pin" cx="${r1(x)}" cy="${r1(y)}" r="${r1(6 * u)}"/>`;
+    const label = on ? pinText(f, x, y, MAP_LABEL[p.id].lab, shortName(p))
+      : f.z >= 2 ? mapText(f, x, y, MAP_LABEL[p.id].lab, shortName(p)) : '';
+    return `<g class="pick ${on ? 'on' : ''}" data-pick="${p.id}" role="button" tabindex="0" aria-pressed="${on}" aria-label="${nm(p)}">
+      <title>${nm(p)}</title>${shape}${label}</g>`;
+  })
+    .sort((a, b) => a.includes('pick on') - b.includes('pick on')) // 고른 곳을 나중에 그려 위에 오게 한다
+    .join('');
+  mapDraw(box, f, mapBase(f, 'form') + mapHubs(f, [form.arrHub, form.depHub], form.lodging) + picks, t('fPlaces'));
+}
+function togglePickOnMap(e) {
+  const g = e.target.closest('[data-pick]');
+  if (!g) return;
+  if (e.type === 'keydown') {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+  }
+  const id = g.dataset.pick;
+  form.picks.has(id) ? form.picks.delete(id) : form.picks.add(id);
+  renderForm();
+  // 다시 그린 뒤에도 키보드 위치가 그 표식에 남도록
+  if (e.type === 'keydown') $('form-map').querySelector(`[data-pick="${id}"]`).focus();
+}
+
+function renderCruiseInfo() {
+  const box = $('cruise-info');
+  const a = $('arr-date').value, d = $('dep-date').value;
+  const days = (a && d) ? [...new Set(CRUISE_CALLS.map(c => c.d))].filter(c => c >= a && c <= d && cruiseOn(c)) : [];
+  box.hidden = days.length === 0;
+  if (!days.length) return;
+  const dash = lang === 'en' ? '–' : '~';
+  const list = days.map(c => {
+    const info = cruiseOn(c);
+    return t('cruiseItem', {
+      date: fmtDate(parseDate(c)),
+      ships: info.ships.map(s => `${s.ship} ${s.in}${dash}${s.out}`).join(', '),
+      pax: info.pax.toLocaleString(),
+    });
+  }).join(' / ');
+  box.textContent = t('cruiseInfo', { list });
+}
+
+function readInput() {
+  return {
+    picks: [...form.picks], lodging: form.lodging, pace: form.pace,
+    arrHub: form.arrHub, arrDate: $('arr-date').value, arrTime: $('arr-time').value,
+    depHub: form.depHub, depDate: $('dep-date').value, depTime: $('dep-time').value,
+  };
+}
+
+// 문제가 있으면 문구의 키, 없으면 빈 문자열
+function validate(input) {
+  if (!input.picks.length) return 'errNoPlace';
+  if (!input.arrDate || !input.arrTime || !input.depDate || !input.depTime) return 'errMissing';
+  const nights = Math.round((parseDate(input.depDate) - parseDate(input.arrDate)) / 86400000);
+  if (nights < 0 || (nights === 0 && toMin(input.depTime) <= toMin(input.arrTime))) return 'errOrder';
+  if (nights > 4) return 'errTooLong';
+  return '';
+}
+let formError = '';
+function renderError() {
+  $('form-error').hidden = !formError;
+  $('form-error').textContent = formError ? t(formError) : '';
+}
+
+$('form').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-pick], button[data-lodging], button[data-pace]');
+  if (!b) return;
+  if (b.dataset.pick) form.picks.has(b.dataset.pick) ? form.picks.delete(b.dataset.pick) : form.picks.add(b.dataset.pick);
+  if (b.dataset.lodging) form.lodging = b.dataset.lodging;
+  if (b.dataset.pace) form.pace = b.dataset.pace;
+  renderForm();
+});
+if (MAP) setupMapGestures($('form-map'), 'form', renderFormMap); // 끌기 뒤의 클릭을 먼저 걸러야 해서 아래 줄보다 앞에 둔다
+$('form-map').addEventListener('click', togglePickOnMap);
+$('form-map').addEventListener('keydown', togglePickOnMap);
+$('arr-hub').addEventListener('change', (e) => { form.arrHub = e.target.value; renderFormMap(); });
+$('dep-hub').addEventListener('change', (e) => { form.depHub = e.target.value; renderFormMap(); });
+$('arr-date').addEventListener('change', renderCruiseInfo);
+$('dep-date').addEventListener('change', renderCruiseInfo);
+
+$('form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = readInput();
+  formError = validate(input);
+  renderError();
+  if (formError) return;
+  showResult(input, false);
+});
+
+/* ═════════ 5. 결과 화면 ═════════ */
+
+let state = null; // { T, plans: { ours, naive }, current, day, focus }  focus: 지도에서 강조할 날짜 (null = 전체)
+let planScreen = 'form'; // 일정 짜기 안에서 보고 있던 화면: form 입력 · result 결과
+let mainView = 'plan';   // 맨 위 전환: plan 일정 짜기 · dex 도감
+
+// keepView: 언어만 바꿀 때 보고 있던 일정 종류와 날짜를 그대로 둔다
+function showResult(input, keepView) {
+  const T = buildTrip(input);
+  if (!keepView) Object.assign(mapViews.result, { z: 1, cx: null, cy: null }); // 새 일정은 전체 보기에서 시작
+  if (!keepView) swaps.length = 0;
+  state = {
+    T,
+    current: keepView && state ? state.current : 'ours',
+    day: keepView && state ? state.day : 0,
+    focus: keepView && state ? state.focus : null,
+    fresh: !keepView, // 새로 만든 일정이면 숫자와 동선에 움직임을 넣는다
+    plans: { ours: annotate(generateOurs(T), T, 'ours'), naive: annotate(generateNaive(T), T, 'naive') },
+  };
+  $('result-title').textContent = T.single ? t('titleDay') : t('titleTrip', { n: T.n });
+  $('cond').innerHTML = [
+    [t('cArrive'), `${fmtDate(T.ctx[0].date)} ${input.arrTime} ${nm(POINT[input.arrHub])}`],
+    T.single ? null : [t('cLodging'), nm(POINT[input.lodging])],
+    [t('cDepart'), `${fmtDate(T.ctx[T.n - 1].date)} ${input.depTime} ${nm(POINT[input.depHub])}`],
+    [t('cPace'), t(T.pace.label)],
+    [t('cPlaces'), t('nPlaces', { n: T.sel.length })],
+  ].filter(Boolean).map(([k, v]) => `<li><span>${k}</span><b>${v}</b></li>`).join('');
+  $('days').style.setProperty('--cols', Math.min(T.n, 3));
+  document.querySelectorAll('#plan-switch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.plan === state.current));
+  planScreen = 'result';
+  $('view-form').hidden = true;
+  $('view-result').hidden = false;
+  $('back').hidden = false;
+  if (!keepView) window.scrollTo(0, 0);
+  renderResult();
+}
+
+// 숫자가 0에서 올라가며 나타나게 한다. data-count: 최종 값, data-fmt: 표기 방식
+function countUp(root) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const fmt = { min: (v) => fmtMin(v), num: (v) => String(v), places: (v) => t('nPlaces', { n: v }) };
+  const els = [...root.querySelectorAll('[data-count]')], started = performance.now(), duration = 700;
+  const step = (now) => {
+    const p = Math.min(1, (now - started) / duration), eased = 1 - Math.pow(1 - p, 3);
+    els.forEach(el => { el.textContent = fmt[el.dataset.fmt](Math.round(el.dataset.count * eased)); });
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// 결과 화면 맨 위의 큰 한 줄과 감자 표정. 두 일정의 차이에서 실제로 말할 수 있는 것만 말한다.
+function renderHero() {
+  const ours = planStats(state.plans.ours), naive = planStats(state.plans.naive);
+  const mine = state.current === 'ours';
+  const moveDiff = naive.moves - ours.moves; // 혼잡도 반영 일정이 덜 이동한 분
+  const cruiseDiff = naive.cruiseHits - ours.cruiseHits, busyDiff = naive.busy - ours.busy, avgDiff = naive.avg - ours.avg;
+  let clause = '';
+  if (mine) {
+    if (cruiseDiff > 0 && ours.cruiseHits === 0) clause = t('cCruise');
+    else if (busyDiff > 0) clause = t('cBusy', { n: busyDiff });
+    else if (avgDiff > 0) clause = t('cAvg', { n: avgDiff });
+  } else {
+    if (cruiseDiff > 0) clause = t('nCruise', { n: naive.cruiseHits });
+    else if (busyDiff > 0) clause = t('nBusy', { n: busyDiff });
+    else if (avgDiff > 0) clause = t('nAvg', { n: avgDiff });
+  }
+  const x = fmtMin(Math.abs(moveDiff));
+  let head;
+  if (moveDiff > 0 && clause) head = t(mine ? 'hoBoth' : 'hnBoth', { x, b: clause });
+  else if (moveDiff > 0) head = t(mine ? 'hoMove' : 'hnMove', { x });
+  else if (clause) head = clause.charAt(0).toUpperCase() + clause.slice(1);
+  else head = t(mine ? 'hoNone' : 'hnNone');
+  $('headline').textContent = head;
+  $('result-hero').classList.toggle('alt', !mine);
+  const better = moveDiff > 0 || !!clause;
+  $('result-mascot').innerHTML = potato(!better ? 'calm' : mine ? 'happy' : 'startled', 116);
+}
+
+function renderSummary(fresh) {
+  const me = planStats(state.plans[state.current]);
+  const other = planStats(state.plans[state.current === 'ours' ? 'naive' : 'ours']);
+  const otherName = t(state.current === 'ours' ? 'nameNaive' : 'nameOurs');
+  const hasCruise = state.T.ctx.some(c => c.cruise) && state.T.sel.some(p => p.cruise);
+
+  // 네 지표 모두 값이 작을수록 좋습니다. words: [작을 때, 클 때]
+  const delta = (mine, theirs, fmt, words) => {
+    const diff = mine - theirs;
+    if (diff === 0) return `<div class="d">${t('same', { other: otherName })}</div>`;
+    const text = t('delta', { other: otherName, amount: fmt(Math.abs(diff)), word: t(diff < 0 ? words[0] : words[1]) });
+    return `<div class="d ${diff < 0 ? 'good' : 'bad'}">${text}</div>`;
+  };
+  const amount = ['less', 'more'], number = ['fewer', 'more'], height = ['lower', 'higher'];
+  const count = (v) => t('nPlaces', { n: v });
+  const lv = level(me.avg);
+  // 올라가며 나타날 숫자
+  const num = (value, kind, text) => `<span data-count="${value}" data-fmt="${kind}">${text}</span>`;
+  const fourth = hasCruise
+    ? `<div class="k">${t('sCruise')}</div><div class="v">${num(me.cruiseHits, 'places', count(me.cruiseHits))}</div>${delta(me.cruiseHits, other.cruiseHits, count, number)}`
+    : `<div class="k">${t('sMaxDay')}</div><div class="v">${num(me.maxDayMoves, 'min', fmtMin(me.maxDayMoves))}</div>${delta(me.maxDayMoves, other.maxDayMoves, fmtMin, amount)}`;
+
+  $('summary').innerHTML = `
+    <div class="stat">
+      <div class="k">${t('sMoves')}</div>
+      <div class="v">${num(me.moves, 'min', fmtMin(me.moves))}</div>
+      ${delta(me.moves, other.moves, fmtMin, amount)}
+    </div>
+    <div class="stat">
+      <div class="k">${t('sAvg')}</div>
+      <div class="v">${num(me.avg, 'num', me.avg)}<small class="${lv.cls}">${lv.label}</small></div>
+      ${delta(me.avg, other.avg, v => t('points', { n: v }), height)}
+    </div>
+    <div class="stat">
+      <div class="k">${t('sBusy')}</div>
+      <div class="v">${num(me.busy, 'places', count(me.busy))}<small>${t('ofTotal', { n: me.total })}</small></div>
+      ${delta(me.busy, other.busy, count, number)}
+    </div>
+    <div class="stat">${fourth}</div>`;
+  if (fresh) countUp($('summary'));
+
+  const dropped = state.plans[state.current].dropped;
+  $('dropped').hidden = dropped.length === 0;
+  if (dropped.length) $('dropped').textContent = t('dropped', { n: dropped.length, names: dropped.map(nm).join(', ') });
+}
+
+function renderItem(item) {
+  if (item.t === 'move') {
+    const label = `${t(MODE_KEY[item.mode])} ${t('mins', { n: item.min })}${item.sample ? ' · ' + t('sampleTag') : ''}`;
+    // 처음 타는 버스의 정류장 번호를 알면, 실시간 도착 정보가 들어올 자리를 만들어 둔다
+    const first = (item.route.segs || []).find(s => s.kind !== 'walk');
+    const arrive = first && first.stop
+      ? `<span class="arrive" data-stop="${first.stop}" data-lines="${(first.lineIds || []).join(',')}" hidden></span>` : '';
+    return `<div class="row"><div class="rail"></div>
+      <div class="move"><span class="mode">${label}</span><div class="move-text"><span>${moveText(item)}</span>${arrive}</div></div></div>`;
+  }
+  if (item.t === 'stay') {
+    return `<div class="row"><div class="time">${fmtT(item.time)}</div>
+      <div class="stay"><strong>${item.title}</strong>${item.sub ? `<span class="${item.warn ? 'why warn' : ''}">${item.sub}</span>` : ''}</div></div>`;
+  }
+  if (item.t === 'partner') {
+    return `<div class="row"><div class="rail"></div>
+      <div class="partner"><span class="tag">${t('partnerTag')}</span><strong>${item.title}</strong><p>${item.desc}</p></div></div>`;
+  }
+  const lv = level(item.crowd);
+  const url = 'https://map.naver.com/p/search/' + encodeURIComponent(item.p.q);
+  // 혼잡도 값의 출처: 같은 장소면 표시 없음, 옆 장소 값이면 '기준', 어림값이면 '추정'
+  const src = REAL.crowd && REAL.crowd.src[item.p.id];
+  const srcName = src && (lang === 'en' ? (CROWD_SRC_EN[item.p.id] || src.name) : src.name);
+  const srcNote = !src ? t('srcSample') : src.kind === 'proxy' ? t('srcProxy', { name: srcName }) : src.kind === 'est' ? t('srcEst', { name: srcName }) : '';
+  return `<div class="row"><div class="time">${fmtT(item.start)}</div>
+    <article class="place" style="--c:var(--${lv.cls})">
+      <div class="place-top"><h3>${nm(item.p)}</h3><span class="until">~ ${fmtT(item.end)}</span></div>
+      <div class="crowd-line ${lv.cls}">
+        <span class="crowd">${potato(MOOD[lv.cls], 26)}${lv.label} ${item.crowd}</span>
+        <span class="meter"><b style="width:${item.crowd}%"></b></span>
+      </div>
+      ${item.why ? `<p class="why ${item.warn ? 'warn' : ''}">${item.why}</p>` : ''}
+      ${item.alt ? (() => {
+        const alv = level(item.alt.crowd);
+        return `<div class="alt">${potato(MOOD[alv.cls], 30)}
+          <div class="alt-text"><span>${t('altLead')}</span><b>${nm(item.alt.p)}</b>
+            <em class="${alv.cls}">${alv.label} ${item.alt.crowd}</em></div>
+          <button type="button" data-swap="${item.p.id}>${item.alt.p.id}">${t('altSwap')}</button></div>`;
+      })() : ''}
+      <div class="place-foot">
+        <span class="zone-tag">${guName(item.p.gu)}${srcNote ? ' · ' + srcNote : ''}</span>
+        <a class="maplink" href="${url}" target="_blank" rel="noopener">${t('mapLink')}</a>
+      </div>
+    </article></div>`;
+}
+
+function renderDays() {
+  const plan = state.plans[state.current];
+  $('lead').textContent = t(state.current === 'ours' ? 'leadOurs' : 'leadNaive');
+
+  $('daytabs').innerHTML = plan.days.map((d, i) =>
+    `<button type="button" class="d${i}" data-day="${i}" aria-pressed="${i === state.day}">${t('dayTab', { n: i + 1, w: wk(d.ctx.date) })}</button>`).join('');
+
+  const dash = lang === 'en' ? '–' : '~';
+  $('days').innerHTML = plan.days.map((d, i) => {
+    const avg = d.crowds.length ? Math.round(d.crowds.reduce((a, b) => a + b, 0) / d.crowds.length) : null;
+    const cruise = d.ctx.cruise;
+    return `<section class="day d${i} ${i === state.day ? 'active' : ''}">
+      <div class="day-head">
+        <div class="day-top">
+          <span class="day-no">${t('dayNo', { n: i + 1 })}</span>
+          <span class="day-date">${fmtDate(d.ctx.date)}</span>
+          ${cruise ? `<span class="badge">${t('cruiseBadge', { pax: cruise.pax.toLocaleString() })}</span>` : ''}
+        </div>
+        ${cruise ? `<div class="day-meta">${cruise.ships.map(s => `${s.ship} · ${nm(s.dock)} ${s.in}${dash}${s.out}`).join(' / ')}</div>` : ''}
+        <div class="day-zone">${d.zone}${d.zoneSub ? `<small>${d.zoneSub}</small>` : ''}</div>
+        <div class="day-meta">${t('dayMeta', { moves: fmtMin(d.moves), avg })}</div>
+      </div>
+      ${d.banner ? `<div class="banner ${d.banner.warn ? 'warn' : ''}">${d.banner.text}</div>` : ''}
+      <div class="timeline">${d.items.map(renderItem).join('')}</div>
+    </section>`;
+  }).join('');
+  fillArrivals(); // 일정표를 다시 그렸으니, 받아 둔 버스 도착 정보를 다시 채운다
+}
+
+// 결과 화면 지도: 날짜별 동선(선)과 방문 순서·혼잡도(표식)를 한 장에 그린다
+function renderResultMap(fresh) {
+  if (!MAP) { $('mapcard').hidden = true; return; }
+  const plan = state.plans[state.current], T = state.T, input = T.input;
+  $('mapcard').hidden = false;
+  const f = mapFrame([input.arrHub, input.depHub, ...(T.single ? [] : [T.lodging])], mapViews.result, $('result-map'));
+  const u = f.u;
+  let lines = '', stops = '';
+  let seq = 0; // 여행 전체에서 몇 번째 이동인지 (그려지는 순서)
+
+  plan.days.forEach((d, i) => {
+    const dim = state.focus !== null && state.focus !== i ? ' dim' : '';
+    let order = 0;
+    d.items.forEach(it => {
+      if (it.t === 'move') {
+        // 받아 둔 경로는 실제로 지나는 정류장을 따라, 나머지는 직선으로 잇는다
+        const mid = (it.route.shape || []).map(([lng, lat]) => [f.px(lng), f.py(lat)]);
+        const pts = [mapPos(f, it.a), ...mid, mapPos(f, it.b)].map(([x, y]) => `${r1(x)},${r1(y)}`).join(' ');
+        const soft = !it.route.real && it.mode !== 'walk';
+        // pathLength: 선 길이를 1로 맞춰 두면 길이와 상관없이 같은 방식으로 그려 나갈 수 있다 (점선에는 쓰지 않는다)
+        // 색 선 아래에 흰 테두리 선을 한 번 더 그려, 땅 색과 겹쳐도 또렷하게 보이게 한다
+        if (!soft) lines += `<polyline class="route casing${dim}" style="--i:${seq}" pathLength="1" points="${pts}"/>`;
+        lines += `<polyline class="route d${i}${soft ? ' soft' : ''}${dim}" style="--i:${seq}"${soft ? '' : ' pathLength="1"'} points="${pts}"/>`;
+        seq++;
+      } else if (it.t === 'place') {
+        order++;
+        const [x, y] = mapPos(f, it.p.id);
+        stops += `<g class="stop d${i} ${level(it.crowd).cls}${dim}" style="--i:${seq}">
+          <path class="pin" d="${pinPath(x, y, u)}"/><text class="num" x="${r1(x)}" y="${r1(y - (PIN_H - 4) * u)}">${order}</text>
+          ${pinText(f, x, y, MAP_LABEL[it.p.id].lab, shortName(it.p))}</g>`;
+      }
+    });
+  });
+  plan.dropped.forEach(p => {
+    const [x, y] = mapPos(f, p.id);
+    stops += `<g class="stop skipped"><circle class="pin" cx="${r1(x)}" cy="${r1(y)}" r="${r1(7 * u)}"/>${mapText(f, x, y, MAP_LABEL[p.id].lab, shortName(p))}</g>`;
+  });
+
+  mapDraw($('result-map'), f, mapBase(f, 'result') + lines + mapHubs(f, [input.arrHub, input.depHub], T.single ? null : T.lodging) + stops, t('mapTitle'), fresh);
+
+  $('maplist').innerHTML = `<h2>${t('mapTitle')}</h2><p>${t('mapSub')}</p>` + plan.days.map((d, i) => {
+    const places = d.items.filter(it => it.t === 'place');
+    const list = places.length
+      ? places.map((it, k) => `<i class="n ${level(it.crowd).cls}"><span>${k + 1}</span></i>${shortName(it.p)}`).join('<span class="gap">→</span>')
+      : t('mapNoStops');
+    return `<button type="button" class="mday d${i}" data-focus="${i}" aria-pressed="${state.focus === i}">
+      <b>${t('dayTab', { n: i + 1, w: wk(d.ctx.date) })}</b><span class="stops">${list}</span></button>`;
+  }).join('');
+}
+
+function renderResult() {
+  const fresh = !!state.fresh; // 한 번 쓰고 끈다. 확대·날짜 강조로 다시 그릴 때는 움직임 없이.
+  state.fresh = false;
+  renderHero();
+  renderSummary(fresh);
+  renderResultMap(fresh);
+  renderDays();
+  renderSwapNote();
+  loadArrivals(false); // 새로 나온 버스 구간의 실시간 도착 정보 (이미 받은 정류장은 다시 묻지 않는다)
+}
+
+// ── 한산한 대안으로 바꾸기 ──
+const swaps = []; // 이번 일정에서 바꾼 기록 { from, to }. 맨 뒤 것부터 되돌린다.
+
+function replacePick(from, to) {
+  const input = { ...state.T.input, picks: state.T.input.picks.map(id => (id === from ? to : id)) };
+  form.picks.delete(from);
+  form.picks.add(to); // 입력 화면으로 돌아가도 같은 선택이 보이게
+  renderForm();
+  showResult(input, true); // 보고 있던 자리는 그대로 두고 일정만 다시 짠다
+}
+function renderSwapNote() {
+  const last = swaps[swaps.length - 1];
+  $('swapnote').hidden = !last;
+  if (last) {
+    $('swapnote').innerHTML = `<span>${t('swapped', { from: nm(POINT[last.from]), to: nm(POINT[last.to]) })}</span>
+      <button type="button" id="swap-undo">${t('undo')}</button>`;
+  }
+}
+$('days').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-swap]');
+  if (!btn) return;
+  const [from, to] = btn.dataset.swap.split('>');
+  swaps.push({ from, to });
+  replacePick(from, to);
+});
+$('swapnote').addEventListener('click', (e) => {
+  if (!e.target.closest('#swap-undo')) return;
+  const last = swaps.pop();
+  replacePick(last.to, last.from);
+});
+if (MAP) setupMapGestures($('result-map'), 'result', renderResultMap);
+
+// 창 크기가 바뀌면 지도를 새 폭에 맞춰 다시 그린다
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (!MAP) return;
+    if (!$('view-form').hidden) renderFormMap();
+    if (state && !$('view-result').hidden) renderResultMap();
+  }, 150);
+});
+
+// 지도 옆 날짜를 누르면 그날만 강조하고, 한 번 더 누르면 전체로 돌아간다
+$('maplist').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-focus]');
+  if (!btn) return;
+  const i = Number(btn.dataset.focus);
+  state.focus = state.focus === i ? null : i;
+  if (state.focus !== null) state.day = i;
+  renderResultMap();
+  renderDays();
+});
+
+$('plan-switch').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-plan]');
+  if (!btn) return;
+  state.current = btn.dataset.plan;
+  state.fresh = true; // 일정 종류를 바꾸면 숫자와 동선을 다시 보여 준다
+  document.querySelectorAll('#plan-switch button').forEach(b => b.setAttribute('aria-pressed', b === btn));
+  renderResult();
+});
+$('daytabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-day]');
+  if (!btn) return;
+  state.day = Number(btn.dataset.day);
+  state.focus = state.day; // 좁은 화면에서는 보고 있는 날짜의 동선을 지도에서도 강조한다
+  renderResultMap();
+  renderDays();
+});
+$('back').addEventListener('click', () => {
+  planScreen = 'form';
+  $('view-result').hidden = true;
+  $('view-form').hidden = false;
+  $('back').hidden = true;
+  renderFormMap(); // 숨겨져 있는 동안 폭이나 언어가 바뀌었을 수 있다
+  window.scrollTo(0, 0);
+});
+
+/* ═════════ 6. 언어 전환 ═════════ */
+
+// 화면에 고정된 글자(제목·버튼 등)를 지금 언어로 채운다
+function applyStatic() {
+  document.documentElement.lang = lang;
+  document.title = lang === 'en' ? 'Busan trip planner demo' : '부산 일정 데모';
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  $('brand-mark').innerHTML = potato('calm', 22);
+  $('form-mascot').innerHTML = potato('calm', 116);
+  // 범례: 감자 표정이 혼잡도 등급을 뜻한다
+  $('legend').innerHTML = `<span>${t('legendTitle')}</span>` + ['lv1', 'lv2', 'lv3', 'lv4'].map((cls, k) =>
+    `<span class="crowd ${cls}">${potato(MOOD[cls], 26)}${t('lg' + (k + 1))}</span>`).join('');
+  document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+}
+
+function setLang(next) {
+  lang = next;
+  try { localStorage.setItem('lang', lang); } catch (e) { /* 저장 못 해도 화면은 바뀐다 */ }
+  applyStatic();
+  renderLive();
+  renderForm();
+  renderError();
+  // 일정 안의 설명 문장은 만들 때 정해지므로, 같은 조건으로 다시 만든다 (API 호출 없음)
+  if (state && planScreen === 'result') showResult(state.T.input, true);
+  else state = null;
+  if (mainView === 'dex') setMain('dex', true); // showResult 가 일정 화면을 다시 드러내므로 도감으로 되돌린다
+}
+$('lang').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-lang]');
+  if (btn && btn.dataset.lang !== lang) setLang(btn.dataset.lang);
+});
+
+/* ═════════ 7. 실시간 데이터 ═════════ */
+
+// 혼잡도와 크루즈 입항 일정은 서버(server.py)를 거쳐 원본에서 받아 온다.
+// 서버가 없거나(파일만 올린 경우) 응답이 없으면, 파일에 저장해 둔 값으로 그대로 동작한다.
+// state: loading 받는 중 · live 받아 옴 · stale 원본 연결 실패로 서버가 기억한 옛 값 · snapshot 저장된 값
+const live = { crowd: { state: 'loading' }, cruise: { state: 'loading' } };
+let liveBusy = false;
+
+function fmtStamp(d) {
+  const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return lang === 'en' ? `${MONTH_EN[d.getMonth()]} ${d.getDate()}, ${hm}` : `${d.getMonth() + 1}.${d.getDate()}. ${hm}`;
+}
+
+function renderLive() {
+  const pill = (label, info) => {
+    const st = liveBusy ? 'loading' : info.state;
+    const text = st === 'live' ? t('liveOk', { time: fmtStamp(info.at) })
+      : st === 'stale' ? t('liveStale', { time: fmtStamp(info.at) })
+      : st === 'snapshot' ? t('liveSnapshot') : t('liveLoading');
+    return `<span class="pill ${st}"><span class="dot"></span><b>${label}</b>${text}</span>`;
+  };
+  // 버스 도착은 일정표를 띄워 한 번이라도 받았을 때만 보여 준다
+  const bus = arrivals.at
+    ? `<span class="pill live"><span class="dot"></span><b>${t('liveBus')}</b>${t('liveOk', { time: fmtStamp(arrivals.at) })}</span>` : '';
+  $('livebar').innerHTML = pill(t('liveCrowd'), live.crowd) + pill(t('liveCruise'), live.cruise) + bus
+    + `<span class="pill"><span class="dot"></span><b>${t('liveRoutes')}</b>${t('liveFixed')}</span>`
+    + `<button type="button" id="live-refresh"${liveBusy ? ' disabled' : ''}>${t('liveRefresh')}</button>`;
+}
+
+function applyLive(name, res) {
+  if (name === 'crowd') {
+    REAL.crowd = res.data;
+  } else {
+    CRUISE_CALLS.length = 0;
+    res.data.calls
+      .filter(c => c.home !== '부산') // 부산이 모항인 배는 관광객 유입으로 보지 않는다
+      .forEach(c => CRUISE_CALLS.push({
+        d: c.d, in: c.in,
+        out: c.outD > c.d ? '23:59' : c.out, // 하룻밤 머무는 배는 그날 밤까지 있는 것으로 본다
+        ship: c.ship, pax: c.pax, dock: DOCKS[c.dock] || { name: c.dock },
+      }));
+  }
+  live[name] = { state: res.source === 'stale' ? 'stale' : 'live', at: new Date(res.fetchedAt) };
+}
+
+// force: 서버가 기억해 둔 값 대신 원본에서 새로 받게 한다
+async function loadLive(force) {
+  const names = ['crowd', 'cruise'];
+  const before = { crowd: live.crowd, cruise: live.cruise };
+  liveBusy = true;
+  renderLive();
+  const results = await Promise.allSettled(names.map(async (name) => {
+    const r = await fetch(`api/${name}${force ? '?refresh=1' : ''}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error(String(r.status));
+    applyLive(name, await r.json());
+  }));
+  results.forEach((r, i) => {
+    if (r.status !== 'rejected') return;
+    // 처음부터 못 받았으면 저장된 값으로, 받던 중에 실패했으면 직전 상태 그대로
+    live[names[i]] = before[names[i]].state === 'loading' ? { state: 'snapshot' } : before[names[i]];
+  });
+  liveBusy = false;
+  renderLive();
+  renderForm(); // 크루즈 안내가 바뀔 수 있다
+  if (state && planScreen === 'result') showResult(state.T.input, true); // 보고 있던 일정도 새 값으로 다시 계산
+  if (mainView === 'dex') setMain('dex', true); // 도감의 오늘 혼잡도도 새 값으로
+}
+$('livebar').addEventListener('click', async (e) => {
+  if (!e.target.closest('#live-refresh')) return;
+  await loadLive(true);
+  loadArrivals(true);
+});
+
+// ── 실시간 버스 도착 (부산 BIMS) ──
+// 일정표의 버스 구간 가운데 타는 정류장 번호를 아는 곳에, "지금" 그 정류장의 도착 정보를 붙인다.
+// 여행 날짜가 아니라 현재 시각 기준이라, 여행 당일에 쓰는 기능이다.
+// 호출 수를 아끼려고 자동으로 계속 갱신하지 않는다. 일정표를 띄울 때와 '새로 받기'를 누를 때만 받는다.
+const arrivals = { byStop: {}, at: null }; // byStop: 정류장 번호 → { at, buses } 또는 { at, failed: true }
+const ARRIVAL_FRESH_MS = 30000;
+
+function fillArrivals() {
+  document.querySelectorAll('.arrive[data-stop]').forEach(el => {
+    const got = arrivals.byStop[el.dataset.stop];
+    if (!got || got.failed) { el.hidden = true; return; }
+    const ids = el.dataset.lines.split(',');
+    // 이 구간에서 탈 수 있는 노선 가운데 가장 먼저 오는 버스
+    const mine = got.buses.filter(b => ids.includes(b.id) && b.min1 !== null).sort((a, b) => a.min1 - b.min1)[0];
+    el.hidden = false;
+    el.classList.toggle('none', !mine);
+    if (!mine) { el.textContent = t('arrNone'); return; }
+    const no = t('busNo', { no: busLabel(mine.no) });
+    el.textContent = (mine.min1 <= 1 ? t('arrSoon', { no }) : t('arrNow', { no, min: mine.min1, st: mine.station1 }))
+      + (mine.min2 !== null ? t('arrNext', { min: mine.min2 }) : '');
+  });
+}
+
+async function loadArrivals(force) {
+  const now = Date.now();
+  const stops = [...new Set([...document.querySelectorAll('.arrive[data-stop]')].map(el => el.dataset.stop))]
+    .filter(s => force || !arrivals.byStop[s] || now - arrivals.byStop[s].at > ARRIVAL_FRESH_MS);
+  await Promise.allSettled(stops.map(async (stop) => {
+    try {
+      const r = await fetch(`api/arrivals?stop=${stop}`, { cache: 'no-store' });
+      if (!r.ok) throw new Error(String(r.status));
+      const res = await r.json();
+      arrivals.byStop[stop] = { at: Date.now(), buses: res.data.buses };
+      arrivals.at = new Date(res.fetchedAt);
+    } catch (err) {
+      arrivals.byStop[stop] = { at: Date.now(), failed: true }; // 서버가 없거나 원본이 응답하지 않으면 그 줄은 숨긴다
+    }
+  }));
+  fillArrivals();
+  renderLive();
+}
+
+/* ═════════ 8. 도감 ═════════ */
+
+// 장소에 가면 카드가 등록되고, 그때 덜 붐빌수록 좋은 등급이 나온다.
+// 같은 곳을 더 한산할 때 다시 가면 등급이 올라간다 (다시 갈 이유).
+// 이 데모에서는 GPS 대신 버튼으로도 방문 처리할 수 있고, 기록은 이 기기에만 저장한다.
+
+const THEMES = [
+  { id: 'sea',     name: '바다',        en: 'Sea',             title: '바다 수집가',   titleEn: 'Sea Collector',   places: ['haeundae', 'gwangalli', 'songjeong', 'dadaepo', 'millak', 'songdobeach', 'ilgwang'] },
+  { id: 'village', name: '마을·골목',   en: 'Villages',        title: '골목 여행자',   titleEn: 'Alley Wanderer',  places: ['gamcheon', 'huinnyeoul', 'dakbatgol', 'fortysteps', 'jangnim', 'jeonpo'] },
+  { id: 'market',  name: '시장',        en: 'Markets',         title: '시장 탐험가',   titleEn: 'Market Explorer', places: ['jagalchi', 'gukje', 'bupyeong', 'haeundaemkt'] },
+  { id: 'temple',  name: '사찰',        en: 'Temples',         title: '사찰 순례자',   titleEn: 'Temple Pilgrim',  places: ['yonggungsa', 'haegwangsa', 'beomeosa'] },
+  { id: 'view',    name: '전망',        en: 'Viewpoints',      title: '전망 사냥꾼',   titleEn: 'View Hunter',     places: ['taejongdae', 'songdo', 'yongdusan', 'skybridge', 'amisan', 'thebay', 'oryukdo', 'hwangnyeong', 'jukseong'] },
+  { id: 'walk',    name: '해안 산책',   en: 'Coastal walks',   title: '해안 산책가',   titleEn: 'Coast Walker',    places: ['blueline', 'osiria', 'igidae', 'jeoryeong', 'molundae'] },
+  { id: 'culture', name: '문화·체험',   en: 'Culture & fun',   title: '문화 탐방가',   titleEn: 'Culture Buff',    places: ['aquarium', 'maritime', 'moca', 'unpark', 'lotteworld', 'citizens', 'dongnae', 'geumgang'] },
+];
+const themeOf = (id) => THEMES.find(th => th.places.includes(id));
+
+// 등급: 방문했을 때의 혼잡도로 정한다 (아래 두 경계값은 가정)
+const GOLD_BELOW = 55, SILVER_BELOW = 80;
+const gradeOf = (crowd) => crowd < GOLD_BELOW ? 'gold' : crowd < SILVER_BELOW ? 'silver' : 'bronze';
+const GRADE_RANK = { gold: 3, silver: 2, bronze: 1 };
+const CHECKIN_KM = 0.5;   // 현재 위치 인증을 받아 주는 거리
+const SHADES_AT_GOLD = 3; // 금 카드를 이만큼 모으면 선글라스
+const LEVELS = [[15, 'grow4'], [10, 'grow3'], [5, 'grow2'], [1, 'grow1'], [0, 'grow0']]; // [모은 수, 이름]
+
+const DEX_KEY = 'busan-dex-v1';
+const dex = { visits: {} }; // 장소 id → { at, crowd, grade, demo }
+try { Object.assign(dex.visits, JSON.parse(localStorage.getItem(DEX_KEY) || '{}')); } catch (e) { /* 저장소를 못 쓰면 빈 도감으로 시작 */ }
+const saveDex = () => { try { localStorage.setItem(DEX_KEY, JSON.stringify(dex.visits)); } catch (e) { /* 저장 못 해도 화면에서는 유지 */ } };
+let dexFlash = null; // 방금 누른 카드에 보여 줄 안내 { id, text, warn }
+
+// 오늘의 혼잡도 (자료가 하루 단위라 시간대 보정은 하지 않는다)
+const todayCrowd = (p) => Math.round(dayCrowd(p, new Date()));
+
+function recordVisit(id, demo) {
+  const crowd = todayCrowd(POINT[id]), grade = gradeOf(crowd), old = dex.visits[id];
+  if (old && GRADE_RANK[grade] <= GRADE_RANK[old.grade]) {
+    dexFlash = { id, text: t('flashKeep'), warn: true };
+  } else {
+    dex.visits[id] = { at: new Date().toISOString(), crowd, grade, demo };
+    saveDex();
+    dexFlash = { id, text: t(old ? 'flashUp' : 'flashNew', { g: t(grade) }) };
+  }
+  renderDex();
+}
+
+function dexSummary() {
+  const got = Object.values(dex.visits);
+  const count = (g) => got.filter(v => v.grade === g).length;
+  const n = got.length, golds = count('gold');
+  const acc = [];
+  if (n >= 1) acc.push('leaf');
+  if (golds >= SHADES_AT_GOLD) acc.push('shades');
+  const crownAt = Math.ceil(PLACES.length / 2);
+  if (n >= crownAt) acc.push('crown');
+  const next = n === 0 ? t('nextLeaf')
+    : golds < SHADES_AT_GOLD ? t('nextShades', { n: SHADES_AT_GOLD - golds })
+    : n < crownAt ? t('nextCrown', { n: crownAt - n }) : t('nextDone');
+  return { n, total: PLACES.length, golds, silvers: count('silver'), bronzes: count('bronze'), acc, next, level: LEVELS.find(([min]) => n >= min)[1] };
+}
+
+function dexCard(p) {
+  const v = dex.visits[p.id], crowd = todayCrowd(p), lv = level(crowd), nowG = gradeOf(crowd);
+  const canImprove = !v || GRADE_RANK[nowG] > GRADE_RANK[v.grade];
+  const th = themeOf(p.id);
+  const flash = dexFlash && dexFlash.id === p.id ? `<div class="dcard-flash ${dexFlash.warn ? 'warn' : ''}">${dexFlash.text}</div>` : '';
+  const dateText = v ? fmtDate(new Date(v.at)) : '';
+  return `<article class="dcard ${v ? v.grade : 'locked'}" data-card="${p.id}">
+    <div class="dcard-top">
+      ${v ? `<span class="medal">${t(v.grade).charAt(0)}</span>` : '<span class="medal none">?</span>'}
+      <h3>${nm(p)}</h3>
+    </div>
+    <div class="dcard-meta">${guName(p.gu)}${th ? ' · ' + nm(th) : ''}</div>
+    <div class="dcard-now">
+      <span class="crowd ${lv.cls}">${potato(MOOD[lv.cls], 26)}${t('todayCrowd', { label: lv.label, n: crowd })}</span>
+      ${canImprove ? `<span class="now-grade ${nowG}">${t('nowGrade', { g: t(nowG) })}</span>` : ''}
+    </div>
+    <div class="dcard-got">${v ? t('dexGot', { date: dateText, n: v.crowd }) + (v.demo ? ` · ${t('demoTag')}` : '') : t('dexLocked')}</div>
+    ${flash}
+    <div class="dcard-actions">${v && v.grade === 'gold' ? `<span class="dcard-got">${t('dexBest')}</span>`
+      : `<button type="button" data-geo="${p.id}">${t('visitGeo')}</button>
+         <button type="button" class="ghost" data-visit="${p.id}">${t('visitDemo')}</button>`}</div>
+  </article>`;
+}
+
+function renderDexMap() {
+  const box = $('dex-map');
+  if (!MAP) { box.closest('.mapcard').hidden = true; return; }
+  const f = mapFrame([], mapViews.dex, box), u = f.u;
+  const pins = PLACES.map(p => {
+    const v = dex.visits[p.id], [x, y] = mapPos(f, p.id);
+    // 모은 곳은 등급 색 핀과 이름, 안 모은 곳은 물음표가 든 점선 동그라미
+    return v
+      ? `<g class="dexpin ${v.grade}" data-pin="${p.id}"><title>${nm(p)}</title>
+          <path class="pin" d="${pinPath(x, y, u)}"/><text class="num" x="${r1(x)}" y="${r1(y - (PIN_H - 4) * u)}">${t(v.grade).charAt(0)}</text>
+          ${pinText(f, x, y, MAP_LABEL[p.id].lab, shortName(p))}</g>`
+      : `<g class="dexpin locked" data-pin="${p.id}"><title>${nm(p)}</title>
+          <circle class="pin" cx="${r1(x)}" cy="${r1(y)}" r="${r1(8.500 * u)}"/><text class="num" x="${r1(x)}" y="${r1(y + 4 * u)}">?</text></g>`;
+  })
+    .sort((a, b) => a.includes('locked') - b.includes('locked') ? (a.includes('locked') ? -1 : 1) : 0) // 모은 곳을 위에
+    .join('');
+  mapDraw(box, f, mapBase(f, 'dex') + pins, t('dexTag'));
+}
+
+function renderDex() {
+  const s = dexSummary();
+  $('dex-head').textContent = s.n ? t('dexHead', { n: s.n, total: s.total }) : t('dexHead0');
+  $('dex-bar').style.width = `${Math.round(s.n / s.total * 100)}%`;
+  $('dex-level').innerHTML = `<b>${t(s.level)}</b>${t('medals', { g: s.golds, s: s.silvers, b: s.bronzes })} · ${s.next}`;
+  $('dex-mascot').innerHTML = potato(s.n ? 'happy' : 'calm', 116, s.acc);
+
+  // 오늘 가면 좋은 곳: 아직 없거나 등급을 올릴 수 있는 곳 가운데 가장 한산한 세 곳
+  const best = PLACES
+    .filter(p => !dex.visits[p.id] || GRADE_RANK[gradeOf(todayCrowd(p))] > GRADE_RANK[dex.visits[p.id].grade])
+    .sort((a, b) => todayCrowd(a) - todayCrowd(b)).slice(0, 3);
+  $('dex-today').innerHTML = best.map(dexCard).join('');
+  $('dex-today').closest('.dex-block').hidden = best.length === 0;
+
+  renderDexMap();
+
+  $('dex-sets').innerHTML = `<h2>${t('setsTitle')}</h2><p>${t('setsSub')}</p>` + THEMES.map(th => {
+    const have = th.places.filter(id => dex.visits[id]).length, done = have === th.places.length;
+    const title = lang === 'en' ? th.titleEn : th.title;
+    return `<div class="mset ${done ? 'done' : ''}">
+      <b>${nm(th)} ${have}/${th.places.length}</b>
+      <span>${t(done ? 'setTitle' : 'setGoal', { title })}</span>
+      <div class="bar"><i style="width:${Math.round(have / th.places.length * 100)}%"></i></div></div>`;
+  }).join('');
+
+  // 구·군별 도감: "해운대구 2/6"처럼 채운 정도를 보여 준다
+  $('dex-grid').innerHTML = GUS.map(g => {
+    const list = PLACES.filter(p => p.gu === g.name);
+    if (!list.length) return '';
+    const have = list.filter(p => dex.visits[p.id]).length;
+    return `<h2>${guName(g.name)}<small>${have}/${list.length}</small></h2><div class="dcards">${list.map(dexCard).join('')}</div>`;
+  }).join('');
+}
+
+// 맨 위 전환: 일정 짜기 ↔ 도감
+function setMain(view, keepScroll) {
+  mainView = view;
+  const dexOn = view === 'dex', resultOn = planScreen === 'result' && !!state;
+  $('view-dex').hidden = !dexOn;
+  $('view-form').hidden = dexOn || resultOn;
+  $('view-result').hidden = dexOn || !resultOn;
+  $('back').hidden = dexOn || !resultOn;
+  document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.main === view));
+  if (dexOn) renderDex();
+  else if (resultOn) renderResultMap(); // 숨겨져 있는 동안 폭이 바뀌었을 수 있다
+  else renderFormMap();
+  if (!keepScroll) window.scrollTo(0, 0);
+}
+$('nav').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-main]');
+  if (btn && btn.dataset.main !== mainView) { dexFlash = null; setMain(btn.dataset.main); }
+});
+
+if (MAP) setupMapGestures($('dex-map'), 'dex', renderDexMap);
+// 지도의 표식을 누르면 그 장소의 카드로 간다
+$('dex-map').addEventListener('click', (e) => {
+  const pin = e.target.closest('[data-pin]');
+  if (!pin) return;
+  const card = document.querySelector(`#dex-grid [data-card="${pin.dataset.pin}"]`);
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+
+$('view-dex').addEventListener('click', (e) => {
+  const demo = e.target.closest('button[data-visit]');
+  if (demo) return recordVisit(demo.dataset.visit, true);
+
+  // 현재 위치로 인증: 그 장소에서 CHECKIN_KM 안에 있을 때만 등록한다
+  const geo = e.target.closest('button[data-geo]');
+  if (!geo) return;
+  const id = geo.dataset.geo, fail = (text) => { dexFlash = { id, text, warn: true }; renderDex(); };
+  if (!navigator.geolocation) return fail(t('geoDenied'));
+  geo.disabled = true;
+  geo.textContent = t('geoWait');
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const km = distKm({ lat: pos.coords.latitude, lng: pos.coords.longitude }, POINT[id]);
+      if (km <= CHECKIN_KM) recordVisit(id, false);
+      else fail(t('geoFar', { km: km >= 10 ? Math.round(km) : km.toFixed(1) }));
+    },
+    () => fail(t('geoDenied')),
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+  );
+});
+
+// 안 모은 곳 가운데 오늘 가장 한산한 곳들로 일정 짜기 화면을 채운다
+$('dex-plan').addEventListener('click', () => {
+  const targets = PLACES.filter(p => !dex.visits[p.id]).sort((a, b) => todayCrowd(a) - todayCrowd(b)).slice(0, 8);
+  if (targets.length) form.picks = new Set(targets.map(p => p.id));
+  planScreen = 'form';
+  renderForm();
+  setMain('plan');
+});
+$('dex-reset').addEventListener('click', () => {
+  Object.keys(dex.visits).forEach(id => delete dex.visits[id]);
+  dexFlash = null;
+  saveDex();
+  renderDex();
+});
+
+applyStatic();
+renderForm();
+loadLive(false);
+</script>
+</body>
+</html>

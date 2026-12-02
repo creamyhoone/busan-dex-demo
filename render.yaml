@@ -1,0 +1,17 @@
+# Render 배포 설정 (Blueprint).
+# Render에서 이 저장소를 연결하면 아래 내용대로 웹 서비스 하나가 만들어진다.
+services:
+  - type: web
+    name: busan-planner-demo
+    runtime: python
+    plan: free
+    # 서버는 파이썬 기본 기능만 쓴다. requirements.txt 는 비어 있다.
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      # 공공데이터포털 인증키. 값은 저장소에 넣지 않고 Render 화면에서 직접 입력한다.
+      - key: DATA_GO_KR_KEY
+        sync: false
+      - key: PYTHON_VERSION
+        value: "3.12.7"
